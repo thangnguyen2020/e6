@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bông Grammar">
+<link rel="apple-touch-icon" href="bong.png">
+<title>Bông Grammar Flights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a cheerful space-flight game for an 11-year-old; Bông is the pilot and guide.
+IDEA: each grammar point is a flight stop on a star map; tests are missions with a fuel-clock timer.
+PICTURE: Bông (unchanged image) on a white moon badge, planets for lessons, star rewards.
+COLOUR and TYPE: deep night-sky indigo, white cards, Bông pink, star yellow, leaf green; Baloo 2 + Nunito.
+LAYOUT: one centred column up to 980px, big 56px touch targets for iPad, one question per screen.
+*/
+:root{color-scheme:dark;--sky:#1d2057;--sky2:#2a2e78;--card:#fff;--ink:#23234f;--mute:#5b5f8f;--pink:#ec9fc2;--pinkd:#c95b8f;--star:#ffc94a;--leaf:#5fa865;--bad:#e5484d;--line:#dfe2f5}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;background:#24276a}
+body{margin:0;color:var(--ink);font:18px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background:radial-gradient(1.5px 1.5px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 8%,#fff9 50%,transparent 51%),radial-gradient(2px 2px at 88% 42%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 33% 64%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 55% 88%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 6% 80%,#fff9 50%,transparent 51%),linear-gradient(180deg,var(--sky),var(--sky2));background-attachment:fixed}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px);font-weight:800}
+h2{font-size:30px;font-weight:800}
+h3{font-size:22px;font-weight:800}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.card{background:var(--card);border-radius:24px;padding:22px;box-shadow:0 6px 0 #0002}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mute)}
+.btn{min-height:56px;padding:10px 22px;border-radius:18px;border:0;background:var(--pink);color:#3a1530;font-weight:800;font-size:19px;box-shadow:0 4px 0 var(--pinkd)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pinkd)}
+.btn.y{background:var(--star);box-shadow:0 4px 0 #c99418;color:#3b2a00}
+.btn.g{background:var(--leaf);box-shadow:0 4px 0 #3d7a43;color:#fff}
+.btn.w{background:#fff;box-shadow:0 4px 0 #b9bde0;color:var(--ink)}
+.btn.ghost{background:transparent;color:#fff;box-shadow:none;border:2px solid #fff6}
+.btn[disabled]{opacity:.45}
+.bong{width:100%;height:100%;object-fit:contain;display:block}
+.badge{flex:none;background:#fff;border-radius:50%;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 6px #ffffff22}
+.bubble{position:relative;background:#fff;border-radius:20px;padding:14px 18px;font-weight:700}
+.bubble:before{content:"";position:absolute;left:-10px;top:22px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;color:#fff;margin:8px 0 22px}
+.hero .badge{width:170px;height:170px}
+.hero .bubble{color:var(--ink);margin-top:12px;max-width:560px}
+.pill{display:inline-flex;gap:8px;align-items:center;background:#ffffff1f;color:#fff;border-radius:99px;padding:6px 14px;font-weight:800}
+.starI{color:var(--star)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:28px}
+.mode{border:0;text-align:left;border-radius:24px;padding:18px;min-height:112px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 0 #0003}
+.mode b{font-family:"Baloo 2";font-size:24px;line-height:1.1}
+.mode span{font-size:15px;font-weight:700;opacity:.85}
+.mode.a{background:var(--pink)}.mode.d{background:#9fc0ff}.mode.b{background:var(--star)}.mode.c{background:#9fd7a3}
+.secT{color:#fff;margin:6px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.stop{border:0;background:#fff;border-radius:22px;padding:14px;text-align:left;display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;min-height:96px;box-shadow:0 5px 0 #0003}
+.planet{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:800 24px "Baloo 2";color:#fff;box-shadow:inset -8px -8px 0 #0002}
+.stop small{display:block;font-weight:800;color:var(--mute);font-size:13px}
+.stop .nm{font-weight:800;font-size:16px;line-height:1.25}
+.stars{color:var(--star);letter-spacing:2px;font-size:16px}
+.stars .off{color:#d3d6ee}
+.hist{margin-top:28px}
+.hist table{width:100%;border-collapse:collapse;font-size:16px}
+.hist td{padding:8px 4px;border-top:1px solid var(--line)}
+.hist td:last-child{text-align:right;font-weight:800}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;color:#fff;margin-bottom:14px;flex-wrap:wrap}
+.magic{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--star);border-radius:22px;padding:16px 20px;margin:16px 0}
+.magic .n{font:800 clamp(40px,7vw,64px)/1 "Baloo 2";color:var(--ink)}
+.magic .l{font-weight:800;font-size:20px}
+.tbl{overflow-x:auto;margin:14px 0}
+.tbl table{border-collapse:separate;border-spacing:0;width:100%;font-size:16px;min-width:520px}
+.tbl th{background:#f1e2ec;text-align:left;padding:10px;font-weight:800}
+.tbl td{padding:10px;border-top:1px solid var(--line);vertical-align:top}
+.tbl tr td:first-child{font-weight:800;white-space:nowrap}
+.pts{padding-left:22px;margin:10px 0}.pts li{margin:6px 0}
+.tip{background:#e9f6ea;border-radius:18px;padding:14px 16px;margin:14px 0;font-weight:700}
+.book{font-size:15px;color:var(--mute);font-weight:700}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:14px 0}
+.pics figure{margin:0;background:#f4f5ff;border-radius:16px;padding:6px;text-align:center;font-weight:800;font-size:15px}
+.pics svg{width:100%;height:auto;display:block}
+.timer{font:800 28px "Baloo 2";background:#fff;color:var(--ink);border-radius:16px;padding:4px 16px;min-width:110px;text-align:center;white-space:nowrap}
+.timer.low{background:var(--bad);color:#fff}
+.grid{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.grid button{width:40px;height:40px;border-radius:12px;border:0;background:#ffffff26;color:#fff;font-weight:800;font-size:15px}
+.grid button.done{background:#9fd7a3;color:var(--ink)}
+.grid button.cur{outline:3px solid var(--star)}
+.part{font-weight:800;color:var(--pinkd);font-size:15px;margin-bottom:4px}
+.qtext{font-size:21px;font-weight:700;margin:6px 0 16px}
+.passage{background:#f6f7ff;border-radius:16px;padding:14px 16px;max-height:42vh;overflow-y:auto;font-size:16px;margin-bottom:14px;white-space:pre-line}
+.passage h4{margin:0 0 6px;font:800 18px "Baloo 2";white-space:normal}
+mark{background:var(--star);border-radius:6px;padding:0 4px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;min-height:58px;border-radius:16px;border:3px solid var(--line);background:#fff;padding:8px 14px 8px 8px;font-size:19px;font-weight:700}
+.opt .k{width:44px;height:44px;border-radius:12px;background:#eef0fb;display:grid;place-items:center;font-weight:800}
+.opt.sel{border-color:var(--pinkd);background:#fdf1f7}.opt.sel .k{background:var(--pink)}
+.opt.ok{border-color:var(--leaf);background:#ecf8ed}.opt.ok .k{background:var(--leaf);color:#fff}
+.opt.no{border-color:var(--bad);background:#fdeeee}.opt.no .k{background:var(--bad);color:#fff}
+u{text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--pinkd)}
+.line{min-height:64px;border:3px dashed var(--line);border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.line:empty:before{content:"Tap the words below in the right order";color:#a3a6c7;font-weight:700;padding-left:6px}
+.tile{min-height:48px;padding:6px 14px;border-radius:12px;border:0;background:#e7e9fb;font-weight:800;font-size:18px;box-shadow:0 3px 0 #c5c9ea}
+.line .tile{background:var(--pink);box-shadow:0 3px 0 var(--pinkd)}
+.tile.used{visibility:hidden}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+.fb{margin-top:14px;border-radius:16px;padding:12px 16px;font-weight:700}
+.fb.ok{background:#ecf8ed}.fb.no{background:#fdeeee}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.score .badge{width:140px;height:140px}
+.big{font:800 clamp(56px,10vw,88px)/1 "Baloo 2"}
+.bars{display:grid;gap:8px;margin:12px 0}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:16px;font-weight:700}
+.bar i{grid-column:1/-1;height:10px;border-radius:9px;background:#eef0fb;overflow:hidden;display:block}
+.bar i b{display:block;height:100%;background:var(--leaf);border-radius:9px}
+.guide{display:grid;gap:10px;margin:10px 0}
+.gitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff7e0;border-radius:16px;padding:12px 14px}
+.wrong{border-top:1px solid var(--line);padding:14px 0}
+.wrong .y{color:var(--bad);font-weight:800}.wrong .c{color:#2f7a36;font-weight:800}
+.chip{display:inline-block;background:#eef0fb;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;color:var(--mute)}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:20px;z-index:9}
+.modal .card{max-width:440px;width:100%;text-align:center}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.confetti i{position:absolute;top:-20px;width:12px;height:12px;border-radius:3px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}.stk figure{margin:0;text-align:center;font-weight:800;font-size:15px}.stk svg{width:100%;height:auto;max-width:120px}.stk .lock svg{filter:grayscale(1);opacity:.25}
+.mis{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.wr{width:100%;font:inherit;background:#fff;color-scheme:light;font-size:20px;border:3px solid var(--line);border-radius:16px;padding:12px;min-height:110px;color:var(--ink)}.wr:focus{outline:none;border-color:var(--pinkd)}
+.key{display:inline-block;background:var(--star);border-radius:10px;padding:2px 12px;font-weight:800}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}}
+@media(max-width:700px){.modes{grid-template-columns:1fr}.mode{min-height:0}.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.hero .bubble:before{display:none}.hero .badge{width:140px;height:140px}.score{grid-template-columns:1fr;justify-items:center;text-align:center}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<script>
+// ===== CONTENT =====
+// Lesson order follows the Semester 1 outline (Section A. I. Grammar).
+const TAGS = {
+  psc:"Present simple & continuous", past:"Past simple & continuous", used:"Used to, would, be/get used to",
+  freq:"Adverbs of frequency", poss:"Possessive case", place:"Prepositions of place", art:"Articles",
+  comp:"Comparatives & superlatives", quant:"Countable nouns & quantifiers", modal:"must / mustn't / should / shouldn't",
+  ptime:"Prepositions of time & directions", fut:"Future forms", pp:"Present perfect", words:"Phrasal verbs & word formation",
+  vocab:"Unit vocabulary", phon:"Pronunciation", stress:"Word stress", read:"Reading", talk:"Everyday replies", misc:"Grammar"
+};
+const TIPS = {
+  vocab:"Review the word lists for Units 1–6 (outline section A.II). Make a mini picture card for each new word: draw it, write it, say it.",
+  phon:"Say each word out loud. Learn the 3 endings: -ed = /t/ /d/ /ɪd/ and -s = /s/ /z/ /ɪz/. Watch the letters ea, ch, o.",
+  stress:"Clap the syllables. Most 2-syllable nouns and adjectives: stress the 1st. Most 2-syllable verbs: stress the 2nd. -tion, -ic, -ity: stress the syllable just before.",
+  read:"Read the question first, then hunt for its key words in the text. The answer is usually said in different words.",
+  talk:"Learn reply pairs: Thank you → You're welcome. Happy New Year → Same to you. Let's ... → Good idea!",
+  misc:"Check this point in your grammar book, then try again."
+};
+
+const LESSONS = [
+ {id:"psc", t:"Present simple & present continuous", book:"Grammar book: Chuyên đề 2 · A, B",
+  magic:["2","tenses: habit or right now?"],
+  say:"Every day I water my leaf. Right now I am flying to Planet Grammar!",
+  rows:[["","Present simple","Present continuous"],
+   ["(+)","I/you/we/they + V<br>he/she/it + V-s/es","S + am/is/are + V-ing"],
+   ["(–)","don't / doesn't + V","am/is/are + not + V-ing"],
+   ["(?)","Do/Does + S + V?","Am/Is/Are + S + V-ing?"],
+   ["Clues","always, every day, once a week, twice a month","now, right now, at the moment, today, Look!, Listen!"]],
+  pts:["<b>Simple</b> = habits, facts that are always true, timetables: <i>Water boils at 100 degrees. My plane leaves at eight.</i>",
+   "<b>Continuous</b> = happening now, temporary, fixed plans: <i>Julie is living in Paris for a few months. I'm meeting John after class.</i>",
+   "Add <b>-es</b> after o, s, sh, ch, x: goes, watches, fixes. Consonant + y → <b>-ies</b>: study → studies. have → <b>has</b>."],
+  tip:"Look for the clock words! <b>every</b> → simple. <b>now</b> → continuous."},
+ {id:"past", t:"Past simple & past continuous", book:"Grammar book: Chuyên đề 2 · C, E",
+  magic:["2","words: WHEN short, WHILE long"],
+  say:"While I was flying past the Moon, a star waved at me!",
+  rows:[["","Past simple","Past continuous"],
+   ["(+)","S + V-ed / V2 · was/were","S + was/were + V-ing"],
+   ["(–)","didn't + V","wasn't/weren't + V-ing"],
+   ["(?)","Did + S + V?","Was/Were + S + V-ing?"],
+   ["Use","finished actions, a series of actions, past habits","an action in progress at a past time, two actions at the same time"]],
+  pts:["<i>He got up at 6 a.m. yesterday.</i> · <i>She got up, got dressed and ate breakfast.</i>",
+   "<i>At 6 a.m., he was brushing his teeth.</i> · <i>While Tommy was doing homework, his sister was reading comics.</i>",
+   "Interrupted action: <b>WHILE</b> + long action (past continuous), <b>WHEN</b> + short action (past simple): <i>I was reading when the phone rang.</i>"],
+  tip:"After <b>didn't</b> and <b>Did</b>, the verb goes back to its base form: <i>didn't go</i>, not <s>didn't went</s>."},
+ {id:"used", t:"Used to, would, be used to, get used to", book:"Practise here (not in the grammar book)",
+  magic:["3","look-alikes you must not mix"],
+  say:"I used to be a tiny seed. Now I'm used to flying in space!",
+  rows:[["Form","Meaning","Example"],
+   ["used to + V","past habit or past state (not true now)","He used to be very shy."],
+   ["would + V","repeated past action (NOT a state)","Grandma would tell me stories every night."],
+   ["be used to + V-ing","it is normal / familiar now","He is used to getting up early."],
+   ["get used to + V-ing","becoming familiar","It took me a month to get used to my new school."]],
+  pts:["(–) <b>didn't use to</b> + V · (?) <b>Did</b> + S + <b>use to</b> + V? (no -d after did!)",
+   "<b>used to + V</b> (past) ≠ <b>be/get used to + V-ing</b> (now)."],
+  tip:"See <b>be</b> or <b>get</b> before used to? Then the next verb needs <b>-ing</b>."},
+ {id:"freq", t:"Adverbs of frequency", book:"Grammar book: Chuyên đề 2 · A",
+  magic:["100 → 0","always to never"],
+  say:"I always pack my star map. I never forget it!",
+  rows:[["Adverb","How often"],["always","100%"],["usually","90%"],["often","70%"],["sometimes","50%"],["rarely","10%"],["never","0%"]],
+  pts:["Put the adverb <b>before the main verb</b>: <i>She always does her homework after school.</i>",
+   "Put it <b>after be</b>: <i>He is sometimes late for school.</i>",
+   "Ask with <b>How often</b>: <i>How often do you play computer games?</i> – once a week, twice a month, three times a year."],
+  tip:"Remember the numbers: 100, 90, 70, 50, 10, 0."},
+ {id:"poss", t:"Possessive case", book:"Grammar book: Chuyên đề 1 · C",
+  magic:["2","marks: 's or s'"],
+  say:"This is Bông's star. Those are the students' stars.",
+  rows:[["Add","When","Examples"],
+   ["'s","one person/thing, irregular plurals, most names","the cat's tail, the children's books, Anna's pencil"],
+   ["'","regular plurals ending in -s, names ending in -s","the students' answers, James' car"]],
+  pts:["Possessive adjectives come before a noun: my, your, his, her, its, our, their – <i>our teachers</i>.",
+   "Possessive pronouns stand alone: mine, yours, his, hers, ours, theirs – <i>The coffee is mine.</i>"],
+  tip:"Ask: is the owner <b>one</b> (or irregular like children)? → 's. Is it a plural with -s? → s'."},
+ {id:"place", t:"Prepositions of place", book:"Practise with the pictures here",
+  magic:["11","little words say where things are"],
+  say:"Where is the ball? Look at the pictures!",
+  pic:true,
+  pts:["<b>in</b> inside · <b>on</b> touching the top · <b>under</b> below and close · <b>below</b> lower than · <b>above</b> higher than, not touching",
+   "<b>next to</b> beside · <b>behind</b> at the back · <b>in front of</b> at the front · <b>between</b> in the middle of two things",
+   "<b>to the left of</b> · <b>to the right of</b>",
+   "Pictures on a wall: <b>on</b> the wall. A lamp hanging over the table: <b>above</b> the table."],
+  tip:"between always goes with <b>and</b>: between the bank <b>and</b> the post office."},
+ {id:"art", t:"Articles: a / an / the / Ø", book:"Grammar book: Chuyên đề 11",
+  magic:["4","choices: a, an, the, nothing"],
+  say:"I saw a planet. The planet was pink, like me!",
+  rows:[["Article","Use it for","Examples"],
+   ["a / an","one thing, first time; jobs","There's a laptop on the table. She is a doctor."],
+   ["an","before a vowel SOUND","an apple, an hour, an honest boy"],
+   ["a","before a consonant SOUND","a university, a uniform"],
+   ["the","already known; unique things; superlatives; instruments; rivers, oceans","the sun, the tallest, play the guitar, the Mekong River"],
+   ["Ø","plural or uncountable in general; meals, sports, subjects, most countries and cities","I love books. have breakfast, play football, study maths, Viet Nam"]]
+  ,pts:[], tip:"Listen to the SOUND, not the letter: an <b>h</b>our (silent h), a <b>u</b>niform (sounds like 'you')."},
+ {id:"comp", t:"Comparatives & superlatives", book:"Grammar book: Chuyên đề 3",
+  magic:["1 · 2 · 3+","syllables decide the rule"],
+  say:"Earth is bigger than the Moon. The Sun is the biggest of the three!",
+  rows:[["Adjective","Comparative","Superlative"],
+   ["1 syllable","tall → taller","the tallest"],
+   ["1 syllable, ends in -e","nice → nicer","the nicest"],
+   ["consonant + vowel + consonant","big → bigger, hot → hotter","the biggest"],
+   ["2 syllables, ends in -y","happy → happier","the happiest"],
+   ["2+ syllables","more modern","the most modern"],
+   ["irregular","good → better, bad → worse, far → farther","the best, the worst, the farthest"]],
+  pts:["S1 + be + <b>comparative + than</b> + S2: <i>Ha Noi is bigger than Hue.</i>",
+   "S + be + <b>the + superlative</b> (+ in/of): <i>Fansipan is the highest mountain in Viet Nam.</i>",
+   "Equal: <b>(not) as + adj + as</b>: <i>My street is as wide as yours.</i>"],
+  tip:"Never double up: <s>more bigger</s>, <s>the most biggest</s>."},
+ {id:"quant", t:"Countable & uncountable nouns, quantifiers", book:"Grammar book: Chuyên đề 1 · A",
+  magic:["2","questions: How many? How much?"],
+  say:"How many stars can you count? How much space is there? Too much to count!",
+  rows:[["Word","With","Example"],
+   ["some","plural + uncountable · (+), offers","There are some eggs. Would you like some tea?"],
+   ["any","plural + uncountable · (–), (?)","There aren't any tomatoes. Is there any rice?"],
+   ["many / much","many + plural · much + uncountable","not many tourists · not much time"],
+   ["a lot of","both · (+)","She has a lot of friends."],
+   ["a few / few","plural","a few = some, enough · few = almost none"],
+   ["a little / little","uncountable","a little milk = enough · little time = almost none"]],
+  pts:["Uncountable: water, rice, bread, milk, money, advice, information, homework, news – no a/an, no plural, verb is singular: <i>The news is good.</i>",
+   "Measure words: a kilo of rice, a litre of milk, a bottle of water, a slice of bread, a cup of tea, a packet of biscuits, a bowl of soup."],
+  tip:"Can you put a number in front? (two eggs ✓, two rices ✗) → countable → <b>many</b>, <b>a few</b>."},
+ {id:"modal", t:"must, mustn't, should, shouldn't", book:"Grammar book: Chuyên đề 4",
+  magic:["0","extras: no to, no -s after these"],
+  say:"Astronauts must wear helmets. You should drink water!",
+  rows:[["Word","Meaning","Example"],
+   ["must + V","a rule, necessary","You must wear a helmet when you ride a motorbike."],
+   ["mustn't + V","not allowed","You mustn't litter in Ha Long Bay."],
+   ["should + V","good advice","You should eat more vegetables."],
+   ["shouldn't + V","bad idea","Children shouldn't break things at Tet."]],
+  pts:["Always the base verb: <i>She should go</i> – not <s>should goes</s>, not <s>should to go</s>."],
+  tip:"Rule or law → <b>must</b>. Friendly advice → <b>should</b>."},
+ {id:"ptime", t:"Prepositions of time, other prepositions, directions", book:"Practise here",
+  magic:["IN › ON › AT","big time → small time"],
+  say:"I take off at 7 o'clock, on Monday, in May!",
+  rows:[["Word","For","Examples"],
+   ["in","months, years, seasons, parts of the day","in May, in 2026, in summer, in the morning"],
+   ["on","days, dates, special days","on Monday, on 1st June, on Sunday morning, on New Year's Eve"],
+   ["at","clock times, night, holiday periods","at 7 o'clock, at night, at the weekend, at Tet"]],
+  pts:["Others: before, after, <b>during</b> the holiday, <b>from</b> 8 a.m. <b>to</b> 5 p.m., <b>for</b> two hours, <b>since</b> Monday.",
+   "Directions: go straight (ahead), turn left/right, take the second turning on the left, cross the road, at the end of the street, on the corner, opposite.",
+   "Word partners: good <b>at</b>, interested <b>in</b>, famous <b>for</b>, afraid <b>of</b>, depend <b>on</b>, protect <b>against</b>, recover <b>from</b>, focus <b>on</b>, a member <b>of</b>."],
+  tip:"Special day with a name → <b>on</b> (on Christmas Day). The whole holiday → <b>at</b> (at Tet, at Christmas)."},
+ {id:"fut", t:"Future: be going to, will, present continuous", book:"Grammar book: Chuyên đề 2 · G, H",
+  magic:["3","ways to talk about tomorrow"],
+  say:"I'm going to visit Mars next week. I think it will be fun!",
+  rows:[["Form","Use","Example"],
+   ["am/is/are going to + V","a plan made before; you can see it coming","I'm going to visit my grandparents. Look at those clouds! It's going to rain."],
+   ["will + V","decide now; opinion (I think...); promise","I'm thirsty. I'll get some water. I think robots will cook for us."],
+   ["am/is/are + V-ing","a fixed arrangement","We're meeting at the cinema at 7 p.m. tonight."]],
+  pts:["(–) won't + V · (?) Will + S + V?"],
+  tip:"Proof you can see (dark clouds) → <b>going to</b>. Just decided → <b>will</b>."},
+ {id:"pp", t:"Present perfect simple & continuous", book:"Grammar book: Chuyên đề 2 · E (Hiện tại hoàn thành)",
+  magic:["for 2 · since 2","for + how long · since + starting point"],
+  say:"I have visited 7 planets. I have been flying for 3 days!",
+  rows:[["","Present perfect simple","Present perfect continuous"],
+   ["(+)","have/has + V3/ed","have/has + been + V-ing"],
+   ["(–)","haven't/hasn't + V3/ed","haven't/hasn't been + V-ing"],
+   ["Clues","already, ever, never, just, yet, so far, once, twice","for, since, all day, How long...?"]],
+  pts:["Experiences: <i>Have you ever eaten bun cha?</i> · Result now: <i>I've lost my key.</i> · Just finished: <i>I have just finished my homework.</i>",
+   "Still going on: <i>I have been learning English for six years.</i>",
+   "<b>already</b> in (+), <b>yet</b> at the end in (–) and (?), <b>still</b> before haven't."],
+  tip:"for <b>two hours</b> (a length) · since <b>2020</b> (a start)."},
+ {id:"words", t:"Phrasal verbs & word formation", book:"Grammar book: Chuyên đề 1",
+  magic:["3","endings: noun, adjective, adverb"],
+  say:"Scientists work out mysteries. I came across a mysterious comet!",
+  rows:[["Make a...","Endings","Examples"],
+   ["noun","-tion/-sion, -ment, -ness, -ity, -ance, -er/-or/-ist","explanation, decision, treatment, happiness, activity, appearance, teacher, visitor, scientist"],
+   ["adjective","-ful, -ous, -al, -able, -y, -ic, -ed/-ing","beautiful, mysterious, natural, reliable, healthy, scientific, bored/boring"],
+   ["adverb","adj + -ly","quickly, carefully"],
+   ["opposite","un-, in-/im-, dis-","unusual, unhealthy, impossible, inconvenient, dislike"]],
+  pts:["be into = like very much · come across = find by chance · find out = discover a fact · rely on = trust · look into = try to find the facts · work out = find the answer"],
+  tip:"After <b>a/the/my</b> → noun. Before a noun → adjective. After a verb (to describe how) → adverb."}
+];
+
+// Practice bank: [tag, question, [correct, wrong, wrong, wrong], why]  (options are shuffled on screen)
+const BANK = [
+ ["psc","Listen! The baby ___ in the next room.",["is crying","cries","cry","was crying"],"Listen! means it is happening now → present continuous."],
+ ["psc","My father ___ to work by bus every day.",["goes","is going","go","going"],"every day = a habit → present simple. he → goes."],
+ ["psc","Water ___ at 100 degrees Celsius.",["boils","is boiling","boil","boiled"],"A fact that is always true → present simple."],
+ ["psc","___ your sister usually ___ breakfast at home?",["Does – have","Is – having","Do – have","Does – has"],"Present simple question: Does + she + base verb."],
+ ["psc","We ___ a test at the moment, so please be quiet.",["are doing","do","does","did"],"at the moment → present continuous."],
+ ["psc","Lan ___ like spicy food.",["doesn't","don't","isn't","aren't"],"Lan = she → doesn't + base verb."],
+ ["psc","My cousin ___ with us this week. She usually lives in Hue.",["is staying","stays","stay","stayed"],"A temporary situation → present continuous."],
+ ["past","Yesterday I ___ my grandparents in Bac Ninh.",["visited","visit","was visiting","have visited"],"yesterday + a finished action → past simple."],
+ ["past","At 8 p.m. last night, we ___ a cartoon on TV.",["were watching","watched","are watching","watch"],"In progress at a moment in the past → past continuous."],
+ ["past","While Mai was drawing, her brother ___ his homework.",["was doing","did","does","is doing"],"Two actions at the same time → both past continuous."],
+ ["past","I was reading a comic when the phone ___.",["rang","was ringing","rings","ring"],"WHEN + a short action → past simple."],
+ ["past","___ you go to the zoo last Sunday?",["Did","Do","Were","Was"],"Past simple question: Did + S + base verb."],
+ ["past","She got up, ___ dressed and ate breakfast.",["got","gets","was getting","get"],"A series of finished actions → past simple."],
+ ["used","When I was small, I ___ be afraid of the dark.",["used to","am used to","would","use to"],"A past STATE (be afraid) → used to. would is only for actions."],
+ ["used","When I was little, my grandma ___ tell me stories every night.",["would","will","is used to","get used to"],"A repeated past action → would + V."],
+ ["used","I'm new here, but I'm getting used to ___ in this school.",["studying","study","studied","studies"],"get used to + V-ing."],
+ ["used","My dad is used to ___ up early.",["getting","get","got","gets"],"be used to + V-ing."],
+ ["used","___ you use to play marbles when you were young?",["Did","Do","Were","Are"],"Question: Did + S + use to + V?"],
+ ["used","We didn't ___ have a computer at home.",["use to","used to","using to","uses to"],"After didn't → use to (no -d)."],
+ ["freq","Which sentence is correct?",["She always does her homework after school.","She does always her homework after school.","Always she does her homework after school.","She does her homework always after school."],"The adverb goes before the main verb."],
+ ["freq","He is ___ late for school. (0% of the time)",["never","always","usually","often"],"0% = never."],
+ ["freq","___ do you go swimming? – Twice a week.",["How often","How many","How long","What time"],"Asking about frequency → How often."],
+ ["freq","They ___ on holiday in July.",["are usually","usually are","usually is","is usually"],"With be, the adverb goes after be. They → are."],
+ ["freq","I ___ have cereal for breakfast. (90% of the time)",["usually","never","rarely","sometimes"],"90% = usually."],
+ ["freq","My dad ___ cycles to work. (50% of the time)",["sometimes","always","never","usually"],"50% = sometimes."],
+ ["poss","That pencil belongs to Anna. It is ___ pencil.",["Anna's","Annas'","Annas","Anna"],"One name → add 's."],
+ ["poss","All the students wrote answers. The ___ answers are correct.",["students'","student's","students's","students"],"Regular plural ending in -s → add only '."],
+ ["poss","These are the ___ books.",["children's","childrens'","children","childs'"],"Irregular plural (children) → add 's."],
+ ["poss","The car belongs to James. It is ___ car.",["James'","Jame's","Jameses'","James"],"A name ending in -s → James' (James's is also used)."],
+ ["poss","Our cat has a long tail. The ___ tail is long.",["cat's","cats'","cats","cat"],"One cat → cat's."],
+ ["poss","Is this cup yours? – No, it isn't ___.",["mine","my","me","I"],"Standing alone (no noun after) → possessive pronoun mine."],
+ ["place","The cat is hiding ___ the sofa, so you can't see it.",["behind","on","in front of","above"],"At the back of the sofa → behind."],
+ ["place","The lamp hangs ___ the table. It doesn't touch the table.",["above","on","under","between"],"Higher than, not touching → above."],
+ ["place","The ball is ___ the box. It's inside.",["in","on","behind","next to"],"Inside → in."],
+ ["place","Our school is ___ the bank and the post office.",["between","next","in front","under"],"between ... and ..."],
+ ["place","There is a picture ___ the wall.",["on","in","at","under"],"Things on a wall → on."],
+ ["place","My dog is sitting ___ me. He's right beside me.",["next to","behind","under","above"],"beside = next to."],
+ ["place","My shoes are ___ the bed, on the floor.",["under","above","on","between"],"Below and close → under."],
+ ["art","She is ___ doctor.",["a","an","the","Ø"],"Jobs take a/an. doctor starts with a consonant sound → a."],
+ ["art","I eat ___ apple every day.",["an","a","the","Ø"],"apple starts with a vowel sound → an."],
+ ["art","___ sun rises in the east.",["The","A","An","Ø"],"Only one sun → the."],
+ ["art","My brother plays ___ guitar very well.",["the","a","an","Ø"],"Musical instruments → the."],
+ ["art","We have ___ breakfast at 6:30.",["Ø","a","the","an"],"Meals → no article."],
+ ["art","There's a laptop on the table. ___ laptop is new.",["The","A","An","Ø"],"Mentioned before → the."],
+ ["art","Mr Long waited for ___ hour.",["an","a","the","Ø"],"h is silent in hour → vowel sound → an."],
+ ["comp","Ha Noi is ___ than Hue.",["bigger","biger","more big","the biggest"],"big → double g → bigger + than."],
+ ["comp","Fansipan is ___ mountain in Viet Nam.",["the highest","higher","the most high","highest"],"The top one in a group → the + -est."],
+ ["comp","My neighbourhood is ___ than the city centre.",["more peaceful","peacefuler","most peaceful","the more peaceful"],"Long adjective → more + adj + than."],
+ ["comp","Today is ___ than yesterday.",["hotter","hoter","more hot","hottest"],"hot → double t → hotter."],
+ ["comp","My street is as ___ as yours.",["wide","wider","widest","more wide"],"as + base adjective + as."],
+ ["comp","This is the ___ film I have ever seen. I hated it!",["worst","baddest","worse","most bad"],"bad → worse → the worst."],
+ ["comp","Minh is ___ than his brother.",["happier","happyer","more happy","happiest"],"2 syllables ending in -y → y becomes i + er."],
+ ["quant","How ___ apples do you need?",["many","much","a little","any"],"apples can be counted → How many."],
+ ["quant","How ___ flour do we need?",["much","many","a few","few"],"flour cannot be counted → How much."],
+ ["quant","There aren't ___ tomatoes in the basket.",["any","some","much","a"],"Negative sentence → any."],
+ ["quant","Would you like ___ tea?",["some","any","many","a"],"Offers → some."],
+ ["quant","There is ___ milk left – enough for one cup of tea.",["a little","a few","many","few"],"Uncountable + enough → a little."],
+ ["quant","Can you buy a ___ of water?",["bottle","slice","kilo","packet"],"a bottle of water."],
+ ["quant","The news ___ good today.",["is","are","were","have"],"news is uncountable → singular verb."],
+ ["modal","You ___ wear a helmet when you ride a motorbike. It's the law.",["must","mustn't","shouldn't","don't"],"A law → must."],
+ ["modal","You ___ litter in Ha Long Bay.",["mustn't","must","should","can"],"Not allowed → mustn't."],
+ ["modal","You look tired. You ___ go to bed early.",["should","shouldn't","mustn't","don't"],"Good advice → should."],
+ ["modal","Children ___ break things at Tet.",["shouldn't","should","must","can"],"A bad idea at Tet → shouldn't."],
+ ["modal","Visitors ___ touch the rocks in the cave.",["mustn't","must","should","need"],"A rule: not allowed → mustn't."],
+ ["modal","She should ___ more vegetables.",["eat","eats","to eat","eating"],"should + base verb."],
+ ["ptime","My birthday is ___ May.",["in","on","at","by"],"Months → in."],
+ ["ptime","We visit our grandparents ___ Sunday morning.",["on","in","at","for"],"A day (even with morning) → on."],
+ ["ptime","The film starts ___ 7 o'clock.",["at","in","on","during"],"Clock times → at."],
+ ["ptime","Many families watch fireworks ___ New Year's Eve.",["on","in","at","by"],"Special days → on."],
+ ["ptime","I fell asleep ___ the film.",["during","at","on","since"],"during + a period of time."],
+ ["ptime","Go straight and ___ left at the traffic lights.",["turn","take","cross","go"],"Directions: turn left/right."],
+ ["ptime","She is very good ___ drawing.",["at","in","on","for"],"good at."],
+ ["ptime","Ha Long Bay is famous ___ its beautiful islands.",["for","of","at","with"],"famous for."],
+ ["fut","Look at those dark clouds! It ___ rain.",["is going to","will","is going","won't"],"Something we can see coming → be going to."],
+ ["fut","I'm thirsty. – Wait, I ___ get you some water.",["will","am going to","get","got"],"Deciding at the moment of speaking → will."],
+ ["fut","We ___ our grandparents this weekend. We planned it last month.",["are going to visit","will visit","visited","visit"],"A plan made before → be going to."],
+ ["fut","I think robots ___ cook for us in the future.",["will","are going","are","were"],"Opinion (I think) → will."],
+ ["fut","___ you help me with this box, please? – Of course!",["Will","Are","Do","Did"],"Requests and promises → will."],
+ ["fut","She ___ going to buy a new dress.",["is","are","will","does"],"She → is going to."],
+ ["pp","I ___ my homework yet.",["haven't finished","didn't finish","don't finish","am not finishing"],"yet → present perfect."],
+ ["pp","She has lived here ___ 2020.",["since","for","in","ago"],"2020 is a starting point → since."],
+ ["pp","We have been learning English ___ six years.",["for","since","ago","from"],"six years is a length of time → for."],
+ ["pp","___ you ever eaten bun cha?",["Have","Did","Do","Are"],"ever + experience → Have you ever + V3."],
+ ["pp","I've ___ lost my key, so I can't open the door.",["just","yet","ever","since"],"Just happened → just."],
+ ["pp","She's tired because she ___ running.",["has been","have been","is been","was"],"She → has been + V-ing."],
+ ["words","I ___ an old photo while I was cleaning the attic.",["came across","worked out","relied on","was into"],"come across = find by chance."],
+ ["words","Can you ___ the answer to this puzzle?",["work out","rely on","come across","be into"],"work out = find the answer."],
+ ["words","He is really ___ football. He plays every day.",["into","on","across","out"],"be into = like very much."],
+ ["words","The teacher's ___ was very clear.",["explanation","explain","explaining","explanatory"],"After the teacher's → a noun."],
+ ["words","Eating too many sweets is ___.",["unhealthy","unhealth","healthiness","unhealthily"],"After is → an adjective. un- makes the opposite."],
+ ["words","Please ride ___ – the road is wet.",["carefully","careful","care","careless"],"Describing how you ride → adverb (-ly)."],
+ ["words","My uncle is a ___. He works in a lab.",["scientist","science","scientific","sciences"],"A person → -ist."],
+ ["vocab","Ha Noi has many ___ buildings, like the Temple of Literature.",["historic","polluted","narrow","noisy"],"historic = old and important in history."],
+ ["vocab","Bring a ___ so you don't get lost in the forest.",["compass","plaster","torch","sleeping bag"],"A compass shows directions."],
+ ["vocab","At Tet, people ___ their houses with peach blossoms.",["decorate","celebrate","visit","break"],"decorate = make something look nice."],
+ ["vocab","The streets are very ___ at rush hour. There are too many people.",["crowded","peaceful","quiet","empty"],"too many people = crowded."],
+ ["vocab","Please ___ your password to log in.",["enter","send","text","download"],"enter a password."],
+ ["vocab","I'm feeling under the ___ today. I think I have a cold.",["weather","rain","sun","cloud"],"under the weather = a bit ill."],
+ ["talk","Nam: Thank you for your help! – Mai: ___",["You're welcome.","Same to you.","Good idea.","Here you are."],"Reply to thanks → You're welcome."],
+ ["talk","Excuse me, where is the bank? – ___",["Go straight and turn right. It's opposite the park.","I don't like banks.","Yes, there is.","It's very expensive."],"A question about place → give directions."],
+ ["talk","Would you like some juice? – ___",["Yes, please.","Yes, I do.","No, I don't like.","Here you are."],"Reply to an offer → Yes, please / No, thank you."],
+ ["talk","Let's go to the park this afternoon. – ___",["Good idea!","Same to you.","You're welcome.","Never mind."],"Reply to a suggestion → Good idea!"]
+];
+
+// ===== SEMESTER 1 OUTLINE QUESTIONS (from the school's review outline) =====
+// pron/stress: words use [x] to mark the underlined part. a = index of the answer.
+const OUT = {
+ pron:[
+  [["m[ea]t","br[ea]d","ch[ea]p","b[ea]ch"],1,"bread has /e/; the others have /iː/."],
+  [["[s]ure","[s]un","[s]weet","[s]ea"],0,"sure starts with /ʃ/; the others with /s/."],
+  [["cook[ed]","wash[ed]","clean[ed]","watch[ed]"],2,"cleaned ends in /d/; the others end in /t/."],
+  [["[ch]icken","[ch]erry","[ch]ildren","[Ch]ristmas"],3,"Christmas has /k/; the others have /tʃ/."],
+  [["desert[s]","island[s]","river[s]","mountain[s]"],0,"deserts ends in /s/; the others in /z/."],
+  [["c[o]mpass","m[o]nkey","m[o]ther","m[o]dern"],3,"modern has /ɒ/; the others have /ʌ/."],
+  [["finish[ed]","want[ed]","practis[ed]","relax[ed]"],1,"wanted ends in /ɪd/; the others in /t/."],
+  [["c[i]nema","h[i]storic","l[i]brary","del[i]cious"],2,"library has /aɪ/; the others have /ɪ/."],
+  [["develop[ed]","discover[ed]","remember[ed]","deliver[ed]"],0,"developed ends in /t/; the others in /d/."],
+  [["f[a]mily","c[a]mera","S[a]turday","w[a]terfall"],3,"waterfall has /ɔː/; the others have /æ/."],
+  [["h[ea]lth","br[ea]d","m[ea]t","h[ea]d"],2,"meat has /iː/; the others have /e/."],
+  [["lemon[s]","carrot[s]","onion[s]","island[s]"],1,"carrots ends in /s/; the others in /z/."]
+ ],
+ stress:[
+  [["dessert","modern","crowded","narrow"],0,"de-SSERT (2nd); the others stress the 1st syllable."],
+  [["desert","island","behave","valley"],2,"be-HAVE (2nd); the others stress the 1st."],
+  [["decorate","tradition","celebrate","family"],1,"tra-DI-tion (2nd); the others stress the 1st."],
+  [["password","laptop","printer","delete"],3,"de-LETE (2nd); the others stress the 1st."],
+  [["unusual","mystery","history","difficult"],0,"un-U-sual (2nd); the others stress the 1st."],
+  [["symptom","recover","injury","medicine"],1,"re-CO-ver (2nd); the others stress the 1st."],
+  [["explanation","information","activity","competition"],2,"ac-TI-vi-ty (2nd); the others stress the 3rd."],
+  [["emergency","ingredient","tomato","vegetable"],3,"VE-ge-ta-ble (1st); the others stress the 2nd."],
+  [["waterfall","delicious","scenery","wonderful"],1,"de-LI-cious (2nd); the others stress the 1st."],
+  [["supermarket","technology","photography","biology"],0,"SU-per-mar-ket (1st); the others stress the 2nd."],
+  [["narrow","peaceful","crowded","explore"],3,"ex-PLORE (2nd); the others stress the 1st."],
+  [["beautiful","delicious","wonderful","dangerous"],1,"de-LI-cious (2nd); the others stress the 1st."]
+ ],
+ mc:[
+  ["vocab","My neighborhood is very ___. There are a lot of shops, a post office and a bus stop near my house.",["polluted","narrow","boring","convenient"],3,"Many useful places nearby → convenient."],
+  ["ptime","Go straight ahead, then take the second ___ on the left. The museum is next to the bank.",["traffic","square","turning","corner"],2,"take the second turning on the left."],
+  ["vocab","Ha Long Bay has nearly 2,000 ___ of different shapes and sizes.",["islands","deserts","waterfalls","valleys"],0,"Ha Long Bay is famous for its islands."],
+  ["vocab","You should bring a ___ so that you can see in the dark cave.",["compass","torch","plaster","sleeping bag"],1,"A torch gives light."],
+  ["vocab","At Tet, children often receive ___ in red envelopes from their grandparents.",["fireworks","peach blossoms","banh chung","lucky money"],3,"Red envelopes hold lucky money."],
+  ["vocab","Don't ___ files from websites you don't know. They may have viruses.",["text","download","go","call"],1,"download a file."],
+  ["words","I ___ an old photo of my grandparents while I was cleaning the attic.",["relied on","looked into","came across","was into"],2,"come across = find by chance."],
+  ["vocab","After the accident, it took him three months to ___ from his leg injury.",["recover","treat","operate","suffer"],0,"recover from = get better."],
+  ["vocab","My grandfather is 85, but he's as fit as a ___. He walks 5 km every day.",["horse","battery","leg","fiddle"],3,"Idiom: as fit as a fiddle = very healthy."],
+  ["words","The ___ of the Morning Glory cloud is like a long roll in the sky.",["appear","apparent","appearance","appearing"],2,"After The → a noun: appearance."],
+  ["modal","You ___ swim in this lake. It's very deep and dangerous.",["must","mustn't","should","can"],1,"Dangerous → not allowed → mustn't."],
+  ["modal","Children ___ say bad words at Tet.",["should","must","can","shouldn't"],3,"A bad idea → shouldn't."],
+  ["quant","There isn't ___ milk in the fridge. Can you buy some?",["any","some","many","a"],0,"Negative + uncountable → any."],
+  ["fut","Look at those dark clouds! It ___ rain.",["isn't going to","won't","is going to","is going"],2,"We can see it coming → is going to."],
+  ["fut","I'm thirsty. – Wait, I ___ you a glass of water.",["get","will get","am getting","got"],1,"Decided now → will."],
+  ["pp","I ___ my homework yet.",["didn't finish","don't finish","am not finishing","haven't finished"],3,"yet → present perfect."],
+  ["pp","She ___ English since she was six.",["has been learning","learns","learned","is learning"],0,"since + still going on → present perfect continuous."],
+  ["used","When I was a child, my grandmother ___ tell me stories before bed.",["was","is used to","would","get used to"],2,"Repeated past action → would + V."],
+  ["used","I'm not ___ getting up so early, so I'm always tired in the morning.",["use to","would","using to","used to"],3,"be (not) used to + V-ing."],
+  ["past","While I ___ home, I saw a strange light in the sky.",["walked","was walking","walk","am walking"],1,"WHILE + long action → past continuous."],
+  ["art","___ Mekong River flows through six countries.",["A","An","The","Ø"],2,"Rivers → the."],
+  ["ptime","We often visit our grandparents ___ the first day of Tet.",["on","in","at","by"],0,"A particular day → on."],
+  ["ptime","Eating fruit and vegetables can protect you ___ many illnesses.",["on","at","of","against"],3,"protect against."],
+  ["talk","Mai: Excuse me, how can I get to the post office? – Nam: ___",["It's very far from here, I think.","Go straight and turn left. It's next to the bank.","I don't like going to the post office.","Yes, you can get there."],1,"A how-to-get-there question → directions."],
+  ["talk","Waiter: Are you ready to order? – Customer: ___",["No, I wasn't hungry yesterday.","Here you are.","Yes, I'd like the chicken with rice, please.","You're welcome."],2,"Ordering food: I'd like ..., please."],
+  ["talk","Tom: Happy New Year! I wish you good health. – Linh: ___",["Never mind.","Don't mention it.","Good idea.","Same to you."],3,"Return a wish → Same to you."],
+  ["past","While we ___ along the beach, it suddenly ___ to rain.",["walked – was starting","were walking – started","were walking – was starting","walked – started"],1,"Long action (past continuous) interrupted by a short one (past simple)."],
+  ["psc","My best friend usually ___ to the cinema on Saturdays, but this Saturday she ___ her grandparents.",["goes – visits","is going – is visiting","is going – visits","goes – is visiting"],3,"usually → simple; this Saturday (an arrangement) → continuous."],
+  ["comp","Ho Chi Minh City is ___ city in Viet Nam.",["the biggest","bigger","the most big","biggest"],0,"The top one → the biggest."],
+  ["pp","I ___ Lan since we were in primary school.",["know","knew","have known","am knowing"],2,"since → present perfect. know is not used in -ing."],
+  ["quant","There isn't ___ bread left, but there are ___ eggs in the fridge.",["some – any","any – some","many – much","much – a little"],1,"(–) any, (+) some."],
+  ["modal","Visitors ___ feed the animals in the zoo. It's against the rules.",["should","must","can","mustn't"],3,"Against the rules → mustn't."],
+  ["words","Scientists are still trying to ___ how people built this ancient tower.",["come across","work out","rely on","be into"],1,"work out = find the answer."],
+  ["talk","Mai: What's your neighbourhood like? – Lan: ___",["It's quiet and very peaceful.","I like it very much.","It's on Tran Phu Street.","There are two parks."],0,"What's it like? → describe it."]
+ ],
+ cloze:[
+  {title:"TET FAIR AT HOANG MAI STAR SCHOOL",
+   text:"Come and join our Tet Fair (1) ___ Saturday afternoon!\n• Learn how to wrap banh chung with (2) ___ teachers.\n• Write your wishes for the new year on red paper.\n• Buy (3) ___ blossoms and kumquat trees for your home.\nPlease (4) ___ your class teacher before Friday if you want to help.",
+   q:[["ptime",["in","on","at","for"],1,"A day → on."],["poss",["our","us","we","ours"],0,"Before a noun → possessive adjective our."],["vocab",["peach","beach","lucky","firework"],0,"peach blossoms – a Tet flower."],["vocab",["say","tell","speak","talk"],1,"tell + a person."]]},
+  {title:"GREENWOOD SPORTS CENTRE – NEW YOGA CLASSES",
+   text:"Do you feel tired and stressed? Come and (1) ___ your batteries at our new yoga classes!\n• Classes start (2) ___ 7 a.m. every weekday.\n• You (3) ___ bring a towel and a bottle of water.\n• Beginners are welcome – you don't need any (4) ___.",
+   q:[["vocab",["recharge","repair","change","relax"],0,"Idiom: recharge your batteries = rest and get energy back."],["ptime",["in","on","at","for"],2,"Clock time → at."],["modal",["mustn't","should","can't","won't"],1,"Advice → should."],["words",["experience","experiences","experienced","experiment"],0,"any + uncountable noun → experience."]]},
+  {title:"HOANG MAI STAR SCHOOL FOOD FESTIVAL",
+   text:"Come and join our Food Festival (1) ___ Saturday morning! Students from every class will cook (2) ___ dishes from different parts of Viet Nam. You can also learn how (3) ___ make spring rolls with our cooking club. Tickets are 20,000 VND. Don't forget to bring (4) ___ money to buy food!",
+   q:[["ptime",["in","on","at","for"],1,"A day (with morning) → on."],["words",["tradition","traditionally","traditional","traditions"],2,"Before a noun (dishes) → adjective."],["misc",["to","for","of","with"],0,"how to + V."],["quant",["many","a few","any","some"],3,"(+) + uncountable (money) → some."]]}
+ ],
+ read:[
+  {title:"Living in Hoi An",
+   text:"My name is Linh and I live in Hoi An, an old town in central Viet Nam. My neighbourhood is in the historic centre, so it is never boring. The streets are narrow, and there are lots of old yellow houses with small shops on the ground floor. In the evening, people hang thousands of colourful lanterns along the river, and the whole town looks magical.\nI love my neighbourhood because it is very convenient. There is a market, a post office and a small library near my house, and I can walk to school in ten minutes. My favourite place is a café by the river, where my friends and I often meet at the weekend.\nHowever, living here has some disadvantages. In summer, the streets are crowded with tourists, and it can be very noisy at night. Also, the river sometimes floods in October and November, and we have to move our furniture upstairs. My parents are thinking of moving to a quieter area outside the town, but I don't want to leave. For me, Hoi An is the most charming place in Viet Nam.",
+   q:[["Where is Linh's house?",["in a new area outside Hoi An","in the old centre of Hoi An","next to the big market in town","near a quiet beach outside town"],1,"My neighbourhood is in the historic centre."],
+      ["What happens in the evening in Linh's town?",["All the shops on the ground floor close early.","People decorate the riverside with lanterns.","Most tourists go back to their hotels early.","The narrow streets become very quiet and dark."],1,"people hang thousands of colourful lanterns along the river."],
+      ["The word magical in paragraph 1 is CLOSEST in meaning to ___.",["peaceful","ordinary","wonderful","terrible"],2,"magical = wonderful, like magic."],
+      ["Which is NOT mentioned as a disadvantage of Linh's neighborhood?",["There are too many tourists in the summer.","It can be very noisy in the streets at night.","The river floods in October and November.","It takes her a long time to get to school."],3,"She walks to school in ten minutes – that is short."],
+      ["The word charming in the last paragraph is OPPOSITE in meaning to ___.",["attractive","delightful","unpleasant","beautiful"],2,"charming = lovely; opposite = unpleasant."],
+      ["What does Linh think about moving?",["She would prefer to stay in Hoi An.","She wants to move to a bigger city.","She agrees with her parents about it.","She hasn't made a decision about it."],0,"but I don't want to leave."]]},
+  {title:"Screen-free Sundays",
+   text:"Last year, Tom, a 12-year-old boy from Manchester, spent more than six hours a day on his phone and tablet. He played online games until late at night, and he often felt tired and grumpy at school. His marks were getting worse, and he had stopped playing football with his friends.\nThen his parents had an idea: Screen-free Sundays. Every Sunday, the whole family turns off their phones, tablets and the TV. At first, Tom hated the idea. 'I didn't know what to do with my free time,' he says. 'I felt bored all morning.' But after a few weeks, things started to change. Tom has started cooking lunch with his dad, and he has been going cycling with his sister in the park.\nNow Tom sleeps better, and he has more energy at school. He has also joined the school football team again. 'I still love video games,' he says, 'but now I know there are lots of other fun things to do. I feel as fit as a fiddle!' His mum is happy too. 'We talk to each other much more than before,' she says.",
+   q:[["What was Tom's problem last year?",["He didn't have his own phone or tablet.","He used his phone and tablet too much.","He played football with friends too often.","He went to bed too early every night."],1,"more than six hours a day on his phone and tablet."],
+      ["The word grumpy in paragraph 1 is CLOSEST in meaning to ___.",["bad-tempered","good-natured","hard-working","warm-hearted"],0,"grumpy = in a bad mood."],
+      ["What happens in Tom's family on Sundays?",["They play online games together all day.","They watch films on TV together all day.","They visit their relatives in Manchester.","They turn off all their screens for the day."],3,"the whole family turns off their phones, tablets and the TV."],
+      ["How did Tom feel about the idea at first?",["He didn't like it at all.","He was excited about it.","He was very proud of it.","He was interested in it."],0,"At first, Tom hated the idea."],
+      ["Which of the following is TRUE about Tom now?",["He has stopped playing video games completely.","He goes cycling with his dad every single day.","He has joined the school football team again.","He feels much more tired at school than before."],2,"He has also joined the school football team again."],
+      ["What is the main idea of the text?",["Video games are bad for all children and their families.","A family rule helped a boy become healthier and happier.","Tom's dad is a great cook who makes lunch every Sunday.","Children under twelve should not have their own phones."],1,"The whole story is about how Screen-free Sundays helped Tom."]]},
+  {title:"The sailing stones",
+   text:"For many years, the sailing stones of Death Valley in California were one of the world's greatest mysteries. These rocks, some of them heavier than a person, lie on a flat, dry lakebed called Racetrack Playa. Behind each stone there is a long track in the ground, which shows that the stone has moved. However, nobody had ever seen them move.\nPeople came up with many theories. Some said that strong winds pushed the rocks, while others believed that animals or even visitors moved them as a joke. A few people thought there was something magnetic in the ground. None of these explanations seemed very likely.\nIn 2011, a team of scientists decided to look into the mystery. They put GPS trackers on some stones and set up cameras to watch the lake bed. For two years, nothing happened. Then, in December 2013, they finally saw the stones moving. They found out that in winter, rain forms a thin layer of water on the lake bed. At night, the water freezes into thin sheets of ice. When the sun comes out, the ice breaks into large pieces, and light winds push the ice, which pushes the rocks slowly across the ground.\nThe mystery was solved, but the scientists say they were lucky. The stones only move when the weather is exactly right, which may happen only once every few years.",
+   q:[["Where are the sailing stones?",["on a dry lakebed in California","on top of a high mountain","at the bottom of a deep lake","in a famous museum in America"],0,"lie on a flat, dry lakebed ... in California."],
+      ["Which of the following was NOT one of the early theories?",["Strong winds pushed the rocks.","Animals moved the rocks.","Visitors moved them as a joke.","Small earthquakes moved them."],3,"Earthquakes are never mentioned."],
+      ["What did the scientists use to study the stones?",["magnets and a long rope","GPS trackers and cameras","a boat and some ice","maps and old photos"],1,"They put GPS trackers on some stones and set up cameras."],
+      ["The word likely in paragraph 2 is OPPOSITE in meaning to ___.",["possible","probable","unlikely","expected"],2,"un- makes the opposite: unlikely."],
+      ["The word solved in paragraph 4 is CLOSEST in meaning to ___.",["worked out","come across","looked into","relied on"],0,"solve = work out."],
+      ["What can be inferred from the passage?",["They move every night in winter.","Visitors often push them as a joke.","Scientists found the answer quickly.","It is hard to see the stones moving."],3,"They only move once every few years."]]}
+ ],
+ cues:[
+  ["comp","Ha Long Bay / beautiful / natural wonder / Viet Nam",["Ha Long Bay is the most beautiful natural wonder in Viet Nam.","Ha Long Bay is the beautifulest natural wonder in Viet Nam.","Ha Long Bay is more beautiful natural wonder in Viet Nam.","Ha Long Bay is most beautiful natural wonder of Viet Nam."],0,"Long adjective → the most beautiful ... in."],
+  ["modal","You / should / not / break / things / Tet",["You don't should break things at Tet.","You shouldn't break things at Tet.","You shouldn't to break things on Tet.","You not should break things in Tet."],1,"shouldn't + V; at Tet."],
+  ["quant","How / sugar / we / need / cake ?",["How many sugar do we need for the cake?","How much sugars we need for the cake?","How much sugar do we need for the cake?","How much sugar we do need for the cake?"],2,"sugar is uncountable → How much + do we need."],
+  ["pp","I / just / download / new app / my phone",["I has just downloaded new app on my phone.","I just have downloaded a new app in my phone.","I have just download a new app on my phone.","I have just downloaded a new app on my phone."],3,"I have just + V3; a new app; on my phone."],
+  ["fut","We / going / visit / Ha Long Bay / next summer",["We are going to visit Ha Long Bay next summer.","We going to visit Ha Long Bay next summer.","We are going visit Ha Long Bay next summer.","We are going to visiting Ha Long Bay next summer."],0,"are going to + base verb."],
+  ["pp","Ha Long Bay / be / beautiful / place / I / ever / visit",["Ha Long Bay is the most beautiful place I ever visit.","Ha Long Bay is the most beautiful place I have ever visited.","Ha Long Bay is more beautiful place I have ever visited.","Ha Long Bay is the beautifulest place I have ever visited."],1,"the most ... I have ever + V3."],
+  ["used","When / I / be / young / my grandfather / would / take / me / fishing / every Sunday",["When I was young, my grandfather would took me fishing every Sunday.","When I am young, my grandfather would take me to fishing every Sunday.","When I was young, my grandfather would take me fishing every Sunday.","When I was young, my grandfather would taking me fishing every Sunday."],2,"would + base verb; was young."]
+ ],
+ order:[
+  ["comp","My / is / neighborhood / than / quieter / the / center / city",["My neighborhood is quieter than the city center."],"S1 + is + comparative + than + S2."],
+  ["modal","mustn't / You / the / touch / rocks / in / cave / the",["You mustn't touch the rocks in the cave."],"S + mustn't + V."],
+  ["modal","should / Children / help / their / parents / clean / house / the / Tet / before",["Children should help their parents clean the house before Tet."],"S + should + V."],
+  ["pp","has / She / been / learning / for / English / five / years",["She has been learning English for five years."],"has been + V-ing + for + length of time."],
+  ["used","used / I / to / am / living / not / in / a / big / city",["I am not used to living in a big city."],"be not used to + V-ing."],
+  ["comp","the / is / Tet / important / most / festival / Viet Nam / in",["Tet is the most important festival in Viet Nam."],"the most + long adjective + noun + in."],
+  ["used","used / getting / is / my sister / to / early / up / in / the morning",["My sister is used to getting up early in the morning."],"be used to + V-ing."],
+  ["pp","been / for / has / he / three hours / the / playing / computer game",["He has been playing the computer game for three hours."],"has been + V-ing + for."],
+  ["quant","any / there / in / aren't / the fridge / tomatoes / but / some / there / is / cheese / ,",["There aren't any tomatoes in the fridge, but there is some cheese.","There is some cheese in the fridge, but there aren't any tomatoes."],"(–) any, (+) some."],
+  ["ptime","turn / go / straight / and / left / at / second / the / crossroads",["Go straight and turn left at the second crossroads."],"Directions: go straight, turn left at ..."]
+ ]
+};
+
+// ===== EXTRA PRACTICE (new questions, outside the outline, same structure) =====
+const EXTRA = {
+ pron:[
+  [["t[ea]cher","r[ea]ding","h[ea]d","s[ea]"],2,"head has /e/; the others have /iː/."],
+  [["play[ed]","stopp[ed]","look[ed]","help[ed]"],0,"played ends in /d/; the others in /t/."],
+  [["book[s]","pen[s]","map[s]","cat[s]"],1,"pens ends in /z/; the others in /s/."],
+  [["[ch]air","s[ch]ool","[ch]eap","wat[ch]"],1,"school has /k/; the others have /tʃ/."],
+  [["h[o]t","b[o]x","h[o]me","cl[o]ck"],2,"home has /əʊ/; the others have /ɒ/."],
+  [["decid[ed]","start[ed]","liv[ed]","paint[ed]"],2,"lived ends in /d/; the others in /ɪd/."],
+  [["c[a]t","h[a]t","l[a]ke","m[a]p"],2,"lake has /eɪ/; the others have /æ/."],
+  [["b[i]ke","k[i]te","f[i]sh","t[i]me"],2,"fish has /ɪ/; the others have /aɪ/."],
+  [["h[ou]se","m[ou]th","c[ou]ntry","l[ou]d"],2,"country has /ʌ/; the others have /aʊ/."],
+  [["table[s]","chair[s]","desk[s]","bed[s]"],2,"desks ends in /s/; the others in /z/."]
+ ],
+ stress:[
+  [["teacher","student","begin","window"],2,"be-GIN (2nd); the others stress the 1st."],
+  [["museum","pagoda","computer","festival"],3,"FES-ti-val (1st); the others stress the 2nd."],
+  [["visit","enjoy","prefer","arrive"],0,"VI-sit (1st); the others stress the 2nd."],
+  [["beautiful","important","wonderful","popular"],1,"im-POR-tant (2nd); the others stress the 1st."],
+  [["picnic","hotel","temple","village"],1,"ho-TEL (2nd); the others stress the 1st."],
+  [["cartoon","balloon","apple","shampoo"],2,"AP-ple (1st); the others stress the 2nd."],
+  [["library","grandmother","holiday","exciting"],3,"ex-CI-ting (2nd); the others stress the 1st."],
+  [["crocodile","umbrella","dinosaur","elephant"],1,"um-BREL-la (2nd); the others stress the 1st."]
+ ],
+ cloze:[
+  {title:"SUMMER ART CAMP",
+   text:"Join our Summer Art Camp (1) ___ June!\n• Learn to draw cartoons with (2) ___ art teachers.\n• Paint a picture of (3) ___ favourite animal.\n• Bring (4) ___ pencils and an eraser.",
+   q:[["ptime",["in","on","at","for"],0,"Months → in."],["poss",["our","us","we","ours"],0,"Before a noun → our."],["poss",["your","you","yours","yourself"],0,"Before a noun → your."],["quant",["some","any","much","an"],0,"(+) + plural → some."]]},
+  {title:"CITY LIBRARY – NEW RULES",
+   text:"The library is open (1) ___ 8 a.m. to 6 p.m.\n• You (2) ___ eat or drink inside.\n• Please speak (3) ___.\n• Children under 10 (4) ___ come with an adult.",
+   q:[["ptime",["from","at","on","in"],0,"from ... to ..."],["modal",["mustn't","must","should","can"],0,"A rule: not allowed → mustn't."],["words",["quietly","quiet","quieter","quietness"],0,"How you speak → adverb (-ly)."],["modal",["must","mustn't","don't","aren't"],0,"A rule: necessary → must."]]},
+  {title:"GREEN SCHOOL DAY",
+   text:"Our Green School Day is (1) ___ Friday 12th December. Students will plant trees and clean (2) ___ school garden. Please (3) ___ old clothes and bring a bottle of water. It's going to be (4) ___ fun day!",
+   q:[["ptime",["on","in","at","for"],0,"A date → on."],["art",["the","a","an","Ø"],0,"Our own known garden → the."],["misc",["wear","wearing","wears","to wear"],0,"Please + base verb."],["art",["a","an","the","some"],0,"fun starts with a consonant sound → a."]]}
+ ],
+ read:[
+  {title:"My weekend in Da Lat",
+   text:"Hi, I'm Khoa. Last month my family went to Da Lat for a long weekend. Da Lat is a city in the mountains, so it is much cooler than Ho Chi Minh City, where we live. On the first day, we visited a flower garden. There were thousands of flowers in many different colours, and my little sister took hundreds of photos. In the afternoon, we rode bikes around Xuan Huong Lake.\nOn the second day, it rained all morning, so we stayed in our hotel and played board games. In the evening, we went to the night market. I tried grilled rice paper for the first time – it was delicious! My dad bought a warm jacket because the nights were quite cold.\nI loved Da Lat because it is peaceful and beautiful. However, the roads are steep, and riding a bike up the hills was really tiring. Next summer, we are going to visit Da Lat again, and this time I'm going to bring my own warm clothes!",
+   q:[["Where does Khoa's family live?",["in Ho Chi Minh City","in Da Lat","in the mountains","near Xuan Huong Lake"],0,"cooler than Ho Chi Minh City, where we live."],
+      ["What did they do on the first afternoon?",["They rode bikes around a lake.","They went to the night market.","They played board games.","They bought a jacket."],0,"In the afternoon, we rode bikes around Xuan Huong Lake."],
+      ["Why did they stay in the hotel on the second morning?",["It was raining.","They were tired.","The market was closed.","His sister was ill."],0,"it rained all morning, so we stayed in our hotel."],
+      ["The word delicious is CLOSEST in meaning to ___.",["tasty","cheap","cold","strange"],0,"delicious = tasty."],
+      ["Which is NOT true?",["Khoa's sister bought a warm jacket.","Da Lat is cooler than Ho Chi Minh City.","Khoa tried grilled rice paper.","The roads in Da Lat are steep."],0,"His DAD bought the jacket."],
+      ["What is Khoa going to do next summer?",["visit Da Lat again with his own warm clothes","move to Da Lat","ride a bike up a mountain every day","stay at home"],0,"we are going to visit Da Lat again ... bring my own warm clothes."]]},
+  {title:"A school without plastic",
+   text:"Two years ago, Hoa Binh Secondary School decided to stop using plastic bags and bottles. At first, many students thought it was a strange idea. 'I always bought water in plastic bottles,' says Lan, a Grade 6 student. 'I didn't know what to do.'\nThe school put water fountains in every corridor, and students started bringing their own bottles. In the canteen, food is now served on metal plates instead of in plastic boxes. Every Friday, students also collect rubbish around the school and sort it into paper, metal and glass.\nThe results are amazing. The school now uses 90% less plastic than before, and the playground is much cleaner. Other schools have visited Hoa Binh to learn from them. 'We're proud of our school,' Lan says. 'Small changes can make a big difference.'",
+   q:[["What did the school decide to do two years ago?",["stop using plastic bags and bottles","build a new canteen","sell water bottles","plant trees every Friday"],0,"decided to stop using plastic bags and bottles."],
+      ["How did many students feel at first?",["They thought the idea was strange.","They were very excited.","They were angry with the teachers.","They didn't care at all."],0,"many students thought it was a strange idea."],
+      ["What do students do every Friday?",["collect and sort rubbish","bring metal plates","visit other schools","buy new bottles"],0,"collect rubbish ... and sort it."],
+      ["How much less plastic does the school use now?",["90%","9%","50%","20%"],0,"90% less plastic than before."],
+      ["The word proud is OPPOSITE in meaning to ___.",["ashamed","happy","pleased","glad"],0,"proud ↔ ashamed."],
+      ["What is the main idea?",["A school made small changes to use less plastic.","Plastic bottles are cheaper than metal ones.","Lan is the best student in her school.","Students should not eat in the canteen."],0,"The text is about how the school cut plastic."]]}
+ ],
+ cues:[
+  ["comp","My sister / be / tall / person / my family",["My sister is the tallest person in my family.","My sister is the most tall person in my family.","My sister is taller person in my family.","My sister is tallest person of my family."],0,"the + -est + in."],
+  ["modal","We / should / not / eat / too / many / sweets",["We shouldn't eat too many sweets.","We don't should eat too many sweets.","We shouldn't to eat too much sweets.","We not should eat too many sweets."],0,"shouldn't + V; many + plural."],
+  ["quant","How many / students / there / your class ?",["How many students are there in your class?","How many students is there in your class?","How many student are there in your class?","How many students there are in your class?"],0,"How many + plural + are there."],
+  ["pp","She / just / finish / her homework",["She has just finished her homework.","She have just finished her homework.","She has just finish her homework.","She just has finished her homework."],0,"has just + V3."],
+  ["fut","I / going / visit / my aunt / tomorrow",["I am going to visit my aunt tomorrow.","I going to visit my aunt tomorrow.","I am going visit my aunt tomorrow.","I am going to visiting my aunt tomorrow."],0,"am going to + base verb."],
+  ["past","While / I / do / homework / my brother / play / games",["While I was doing my homework, my brother was playing games.","While I did my homework, my brother was play games.","While I was do my homework, my brother played games.","While I am doing my homework, my brother was playing games."],0,"Two parallel past actions → past continuous."]
+ ],
+ order:[
+  ["comp","house / bigger / My / is / than / your / house",["My house is bigger than your house."],"S1 + is + comparative + than + S2."],
+  ["modal","swim / You / this / mustn't / in / lake",["You mustn't swim in this lake."],"S + mustn't + V."],
+  ["freq","gets / She / at / always / up / six o'clock",["She always gets up at six o'clock."],"Adverb before the main verb."],
+  ["psc","playing / They / in / are / football / the park / now",["They are playing football in the park now.","Now they are playing football in the park."],"am/is/are + V-ing."],
+  ["pp","lived / We / since / have / here / 2020",["We have lived here since 2020."],"have + V3 + since + start."],
+  ["quant","some / There / the fridge / is / in / milk",["There is some milk in the fridge."],"(+) + uncountable → some."],
+  ["used","used / My grandfather / ride / to / a bicycle / to work",["My grandfather used to ride a bicycle to work."],"used to + V."],
+  ["place","cat / Lan's / sleeping / is / the table / under",["Lan's cat is sleeping under the table."],"Possessive + present continuous + place."],
+  ["modal","should / Children / their parents / help / at Tet",["Children should help their parents at Tet.","At Tet children should help their parents."],"should + V."],
+  ["fut","going / We / visit / are / to / Hue / next month",["We are going to visit Hue next month.","Next month we are going to visit Hue."],"are going to + V."]
+ ]
+};
+
+// ===== FULL OUTLINE: remaining exercises (everything except listening) =====
+const FULLX = {
+ notices:[
+  {title:"CITY MUSEUM",text:"Closed on Monday 3rd for cleaning.\nOpen as usual from Tuesday, 9 a.m. – 5 p.m.\nChildren under 12 enter free.",q:"What does the notice say?",o:["Visitors can go to the museum on Monday afternoon.","The museum is closed for cleaning every Monday.","Young children don't have to pay for their tickets.","The museum will open later than usual on Tuesday."],a:2,why:"Children under 12 enter free = they don't pay."},
+  {title:"Message from Minh",text:"Hi Mum,\nI've forgotten my football boots. Could you bring them to school before 3 p.m.? Our match starts at 3.30. They're under my bed.\nThanks!\nMinh",q:"Why has Minh written this message?",o:["to tell his mum what time his match starts","to ask his mum to bring something to school","to tell his mum that he has lost his boots","to ask his mum to come and watch his match"],a:1,why:"Could you bring them to school ... ?"},
+  {title:"To: Class 6C",text:"Our trip to Tam Coc has moved from Friday to Sunday because of the heavy rain. The coach will leave at 7 a.m. Remember to bring a raincoat and suncream – the weather can change quickly!\nMs Lan",q:"What does the message say?",o:["The trip has been cancelled because of the weather.","The coach will leave later than usual on Sunday.","The class will go on the trip on Friday as planned.","Students need to take things for both rain and sun."],a:3,why:"a raincoat and suncream = things for rain and sun."},
+  {title:"PHONG NHA CAVE – VISITOR INFORMATION",text:"Stay with your guide at all times.\nDo not touch the rocks.\nPhotos allowed – no flash, please.",q:"What does the sign say?",o:["You can take photos, but you mustn't use a flash.","Visitors are allowed to explore the cave alone.","Visitors must remember to bring their own torch.","Visitors are not allowed to take any photos here."],a:0,why:"Photos allowed – no flash."},
+  {title:"SUPER STAR SUPERMARKET",text:"Buy 2 bottles of orange juice, get 1 FREE!\nOffer ends this Sunday.",q:"What does the notice mean?",o:["All the orange juice is free until Sunday.","You must buy three bottles of orange juice.","You can get three bottles for the price of two.","The supermarket will close early on Sunday."],a:2,why:"Pay for 2, get 3."},
+  {title:"Message to Tom",text:"Hi Tom,\nI can't come to football practice today – I've got a bad cold. Can you tell the coach?\nThanks,\nMinh",q:"What does the message mean?",o:["Minh wants Tom to give a message to the coach.","Minh is asking Tom to play football for him.","Tom has got a bad cold and can't come today.","The coach has cancelled football practice."],a:0,why:"Can you tell the coach?"}
+ ],
+ insert:[
+  {title:"Son Doong Cave",text:"Son Doong Cave in Quang Binh Province is the largest cave in the world. A local man, Ho Khanh, found it in 1990, (1) ___. In 2009, a team of British scientists explored the cave and (2) ___. Inside, there is a river, a jungle and even its own clouds! The cave is so big that (3) ___. Today, only a small number of tourists can visit Son Doong each year, and (4) ___.",
+   opts:["a whole street of 40-storey buildings could fit inside it","but he couldn't find the entrance again for many years","they have to pay a lot of money for the tour","measured its size for the first time"],ans:[1,3,0,2],
+   why:["found it ... but couldn't find the entrance again.","explored the cave and measured its size.","so big that ... could fit inside it.","only a few tourists ... and they have to pay a lot."]},
+  {title:"A robot restaurant",text:"In some modern restaurants in Asia, robots serve food to customers. When you arrive, (1) ___. You choose your meal on a tablet on the table, and the kitchen gets your order immediately. A few minutes later, (2) ___. The robot stops next to your table and you take your plates. Many people think robot waiters are fun, (3) ___. However, some people say that they miss talking to real waiters. (4) ___ – what do you think?",
+   opts:["especially children","a small robot brings your food along a special path","Perhaps restaurants of the future will have both robots and people","a waiter shows you to your table"],ans:[3,1,0,2],
+   why:["When you arrive → someone shows you to your table.","A few minutes later → the robot brings your food.","fun, especially children.","Ending idea with a question → Perhaps ... future."]},
+  {title:"Last Tet in Ninh Binh",text:"Last Tet, my family visited my grandparents in Ninh Binh. Their village is much quieter than our neighbourhood in Ha Noi. On the first morning, we got up early and (1) ___. My grandmother cooked banh chung, and my cousins and I helped her wrap the cakes.\nIn the afternoon, we went to Trang An by boat. The scenery was amazing, with high mountains, green rice fields and dark caves. (2) ___\nOn the third day of Tet, it rained heavily, so we stayed at home. My grandfather told us stories about Tet when he was a child. He said that people used to (3) ___.\nI really enjoyed my Tet holiday in the countryside. Next year, (4) ___.",
+   each:[["did our homework in our bedrooms all day","wore our new clothes to visit our relatives","went to school by bus with our friends","stayed in bed and watched TV until lunch"],["The boat was too small, so we went back home.","There weren't any mountains or rivers there.","We took a lot of photos of the beautiful views.","We didn't enjoy the trip because it was boring."],["make all the food for Tet by themselves","buying everything for Tet at the market","went to the pagoda on New Year's Eve","are very busy with their work during Tet"],["I visited them again last summer holiday","I have never been to the countryside before","I didn't want to go back there any more","I am going to visit them again with my family"]],ans:[1,2,0,3],
+   why:["First morning of Tet → new clothes, visit relatives.","The scenery was amazing → we took photos.","used to + base verb → make.","Next year → am going to."]}
+ ],
+ email:[
+  {title:"Dear Sarah",text:"Thank you for your email. You asked me about Tet, so here is some information. Tet is the (1) ___ important festival in Viet Nam. Before Tet, we clean and decorate our house with peach blossoms. My mum and I (2) ___ banh chung – a square sticky rice cake. On New Year's Eve, we watch (3) ___ and make wishes for the new year. At Tet, children (4) ___ wear new clothes and say nice things to everyone. We shouldn't break anything (5) ___ it brings bad luck. I hope you can come to Viet Nam and celebrate Tet (6) ___ my family one day.\nBest wishes,\nMai",
+   q:[["comp",["more","most","much","many"],1,"the most important."],["psc",["make","makes","making","to make"],0,"My mum and I (= we) → make."],["vocab",["fireworks","lanterns","flowers","presents"],0,"watch fireworks on New Year's Eve."],["modal",["should","shouldn't","mustn't","can't"],0,"Good advice → should."],["misc",["but","so","because","or"],2,"Giving a reason → because."],["ptime",["on","with","at","for"],1,"celebrate with my family."]]},
+  {title:"Hi Tom",text:"I've just come back from a trip to Phong Nha – Ke Bang National Park with my class. It was amazing! We (1) ___ a boat along the river into Phong Nha Cave. Inside the cave, it was dark, (2) ___ our guide gave us torches. The rocks had very strange shapes – one looked like a lion! While we (3) ___ through the cave, we heard a strange noise. Nobody could work (4) ___ what it was. Our guide said it was just water, but I'm not sure! It's still a (5) ___ to me. You (6) ___ visit Phong Nha if you come to Viet Nam.\nWrite soon,\nNam",
+   q:[["past",["took","take","have taken","were taking"],0,"A finished trip → past simple."],["misc",["but","or","so","because"],2,"Result → so."],["past",["have walked","were walking","walk","are walking"],1,"While + long action → past continuous."],["words",["on","out","in","up"],1,"work out = find the answer."],["words",["mystery","mysterious","mysteriously","mysteries"],0,"a + noun → mystery."],["modal",["mustn't","should","shouldn't","didn't"],1,"Advice → should."]]}
+ ],
+ orderLong:[
+  ["comp","heavy / is / in / rush hour / noise / a / causes / the / of / neighborhood / area / the city / My / but / lively / a lot of / , / during / located / traffic",["My neighborhood is located in a lively area of the city, but the heavy traffic during rush hour causes a lot of noise."],"is located in ... , but ... causes ..."],
+  ["pp","the answer / , / haven't / the mystery / worked / into / Scientists / they / have / years / looked / still / for / yet / out",["Scientists have looked into the mystery for years, yet they still haven't worked out the answer."],"have looked into ... for years, yet ... still haven't worked out ..."],
+  ["modal","catch / , / You / balanced / should / or / a / will / and / diet / get / you / sleep / easily / eat / a cold / enough",["You should eat a balanced diet and get enough sleep, or you will catch a cold easily."],"should ... , or you will ..."],
+  ["pp","much / social media / falling / time / , / his schoolwork / behind / spends / has / too / been / with / on / he / My brother / so",["My brother spends too much time on social media, so he has been falling behind with his schoolwork."],"spends too much time on ..., so he has been falling behind with ..."],
+  ["past","we / early / avoid / the / We / off / in Ha Long Bay / the crowds / breathtaking / set / and / took / to / lots of / scenery / of / , / photos",["We set off early to avoid the crowds, and we took lots of photos of the breathtaking scenery in Ha Long Bay.","We set off early to avoid the crowds in Ha Long Bay, and we took lots of photos of the breathtaking scenery."],"set off early to avoid ..., and we took lots of photos of ..."]
+ ],
+ // rewrite: [tag, original, KEY WORD, start, [accepted answers]]
+ rewrite:[
+  ["comp","Hue is smaller than Ha Noi.","BIGGER","",["Ha Noi is bigger than Hue."]],
+  ["comp","No mountain in Viet Nam is higher than Fansipan.","HIGHEST","",["Fansipan is the highest mountain in Viet Nam.","Fansipan is the highest mountain in Vietnam."]],
+  ["pp","I started learning the guitar two years ago.","FOR","",["I have been learning the guitar for two years.","I have learned the guitar for two years.","I have learnt the guitar for two years.","I have been learning the guitar for 2 years."]],
+  ["used","My grandfather got up early every morning when he was young.","USED","",["My grandfather used to get up early every morning when he was young.","When he was young, my grandfather used to get up early every morning."]],
+  ["quant","There isn't much milk in the fridge.","LITTLE","",["There is little milk in the fridge.","There is only a little milk in the fridge.","There is very little milk in the fridge."]],
+  ["vocab","My grandmother had an operation last month, but she is slowly getting better now.","MEND","",["My grandmother had an operation last month, but she is on the mend now.","My grandmother had an operation last month, but she is slowly on the mend now.","My grandmother had an operation last month, but now she is on the mend."]],
+  ["vocab","After he started doing yoga, my uncle felt much healthier and more energetic than before.","LEASE","",["After he started doing yoga, my uncle got a new lease of life.","After he started doing yoga, my uncle had a new lease of life.","Doing yoga gave my uncle a new lease of life.","After he started doing yoga, my uncle felt he had a new lease of life."]],
+  ["vocab","I've been walking around the city all day, and I'm extremely tired now.","LEGS","",["I've been walking around the city all day, and I'm on my last legs now.","I have been walking around the city all day, and I am on my last legs now.","I've been walking around the city all day, and now I'm on my last legs."]],
+  ["vocab","The strange lights that people have reported are only a small part of a much bigger mystery.","ICEBERG","",["The strange lights that people have reported are only the tip of the iceberg.","The strange lights that people have reported are just the tip of the iceberg."]],
+  ["vocab","Minh agreed to join four school clubs this year, but now he has too much to do and can't manage it all.","CHEW","",["Minh has bitten off more than he can chew this year.","Minh bit off more than he could chew this year.","Minh agreed to join four school clubs this year, but he has bitten off more than he can chew.","Minh agreed to join four school clubs this year, but he bit off more than he could chew."]],
+  ["vocab","My grandfather is 80, but he is still very healthy and strong.","fiddle","My grandfather is",["My grandfather is 80, but he is still as fit as a fiddle.","My grandfather is as fit as a fiddle.","My grandfather is 80, but he is as fit as a fiddle."]],
+  ["vocab","Lan isn't feeling very well today.","weather","Lan is",["Lan is under the weather today.","Lan is feeling under the weather today.","Lan is a bit under the weather today."]],
+  ["vocab","I need a short holiday to rest and get my energy back.","batteries","I need",["I need a short holiday to recharge my batteries.","I need to recharge my batteries."]],
+  ["comp","I have never seen such a beautiful waterfall before.","most","This is",["This is the most beautiful waterfall I have ever seen.","This is the most beautiful waterfall that I have ever seen."]],
+  ["pp","We started learning English six years ago.","been","We have",["We have been learning English for six years.","We have been learning English for 6 years."]]
+ ]
+};
+
+// Original sticker art (simple space & hobby shapes). 0–13: one per lesson (3 stars). 14–23: test rewards (score 8+).
+const STAR=(cx,cy,r,f)=>{let p=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*0.45:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(' ')}" fill="${f}"/>`};
+const RAYS=()=>Array.from({length:8},(_,i)=>{const a=Math.PI/4*i;return `<line x1="${50+26*Math.cos(a)}" y1="${50+26*Math.sin(a)}" x2="${50+38*Math.cos(a)}" y2="${50+38*Math.sin(a)}" stroke="#ffc94a" stroke-width="6" stroke-linecap="round"/>`}).join('');
+const STICKERS=[
+ ["Rocket","#2f3a8f",`<path d="M50 12c15 10 19 32 14 52H36c-5-20-1-42 14-52z" fill="#fff"/><circle cx="50" cy="38" r="8" fill="#7aa7ff" stroke="#23234f" stroke-width="3"/><path d="M36 50l-11 18h13zM64 50l11 18H62z" fill="#e5484d"/><path d="M42 66h16l-8 20z" fill="#ffc94a"/>`],
+ ["Ring planet","#3b2a6e",`<circle cx="50" cy="50" r="22" fill="#b28dff"/><ellipse cx="50" cy="52" rx="40" ry="10" fill="none" stroke="#ffc94a" stroke-width="5" transform="rotate(-15 50 52)"/>${STAR(20,22,6,'#fff')}`],
+ ["Moon","#1f2a5c",`<path d="M58 16a34 34 0 1 0 24 56a27 27 0 1 1-24-56z" fill="#ffe08a"/><circle cx="44" cy="58" r="4" fill="#f2c94c"/><circle cx="36" cy="44" r="3" fill="#f2c94c"/>${STAR(74,26,6,'#fff')}`],
+ ["Comet","#2a2e78",`<path d="M16 24L60 56" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".5"/><path d="M26 14L64 48" stroke="#9fe3ff" stroke-width="6" stroke-linecap="round" opacity=".7"/><circle cx="66" cy="62" r="15" fill="#ffc94a"/>`],
+ ["Lucky star","#ec9fc2",`${STAR(50,52,34,'#ffc94a')}<circle cx="43" cy="52" r="3" fill="#23234f"/><circle cx="57" cy="52" r="3" fill="#23234f"/><path d="M45 60q5 4 10 0" stroke="#23234f" stroke-width="3" fill="none"/>`],
+ ["UFO","#24476b",`<ellipse cx="50" cy="44" rx="16" ry="15" fill="#9fe3ff"/><ellipse cx="50" cy="56" rx="36" ry="11" fill="#c0c6e8"/><circle cx="33" cy="57" r="3.5" fill="#ffc94a"/><circle cx="50" cy="60" r="3.5" fill="#ffc94a"/><circle cx="67" cy="57" r="3.5" fill="#ffc94a"/><path d="M40 70l-8 16M60 70l8 16" stroke="#fff8" stroke-width="5"/>`],
+ ["Satellite","#1d2057",`<rect x="40" y="40" width="20" height="20" rx="3" fill="#e6e8f5"/><rect x="10" y="44" width="26" height="12" fill="#7aa7ff"/><rect x="64" y="44" width="26" height="12" fill="#7aa7ff"/><path d="M36 50h4M60 50h4M50 40V28" stroke="#e6e8f5" stroke-width="3"/><circle cx="50" cy="25" r="5" fill="#ffc94a"/>`],
+ ["Telescope","#3a3f8f",`<rect x="22" y="36" width="54" height="16" rx="5" fill="#fff" transform="rotate(-25 50 44)"/><path d="M50 50l-12 32M50 50l12 32" stroke="#ffc94a" stroke-width="5" stroke-linecap="round"/>${STAR(80,20,8,'#ffc94a')}`],
+ ["Sunny","#ff9f6b",`${RAYS()}<circle cx="50" cy="50" r="20" fill="#ffc94a"/>`],
+ ["Space helmet","#45c2c9",`<circle cx="50" cy="46" r="30" fill="#fff"/><rect x="28" y="32" width="44" height="28" rx="14" fill="#23234f"/><path d="M36 40q7-5 14 0" stroke="#7aa7ff" stroke-width="4" fill="none"/><rect x="32" y="76" width="36" height="9" rx="4" fill="#e6e8f5"/>`],
+ ["Rainbow","#7aa7ff",`<path d="M16 68a34 34 0 0 1 68 0" stroke="#e5484d" stroke-width="8" fill="none"/><path d="M24 68a26 26 0 0 1 52 0" stroke="#ffc94a" stroke-width="8" fill="none"/><path d="M32 68a18 18 0 0 1 36 0" stroke="#6cc48a" stroke-width="8" fill="none"/><circle cx="18" cy="72" r="9" fill="#fff"/><circle cx="82" cy="72" r="9" fill="#fff"/>`],
+ ["Star cloud","#b28dff",`<circle cx="36" cy="58" r="14" fill="#fff"/><circle cx="54" cy="50" r="18" fill="#fff"/><circle cx="70" cy="60" r="12" fill="#fff"/><rect x="30" y="58" width="44" height="14" fill="#fff"/>${STAR(28,26,7,'#ffc94a')}${STAR(76,28,5,'#ffc94a')}`],
+ ["Galaxy","#2a1f5c",`<path d="M50 50m-4 0a4 4 0 1 1 8 0a9 9 0 1 1-18 0a15 15 0 1 1 30 0a21 21 0 1 1-42 0a27 27 0 1 1 54 0" stroke="#ec9fc2" stroke-width="4" fill="none"/>`],
+ ["Planet Earth","#1d2057",`<circle cx="50" cy="50" r="32" fill="#4ea7ff"/><path d="M30 36q10-8 18 2t-4 16q-12 2-14-18zM58 56q10-4 16 6q-6 12-16 10q-6-8 0-16z" fill="#6cc48a"/>`],
+ ["Paint palette","#6cc48a",`<path d="M50 18c22 0 36 14 36 28 0 10-10 10-16 10-6 0-8 6-4 12 4 8-4 14-16 14-20 0-36-14-36-32s14-32 36-32z" fill="#ffe7c2"/><circle cx="34" cy="40" r="6" fill="#e5484d"/><circle cx="50" cy="32" r="6" fill="#ffc94a"/><circle cx="66" cy="38" r="6" fill="#7aa7ff"/><circle cx="32" cy="58" r="6" fill="#b28dff"/>`],
+ ["Magic pencil","#ffc94a",`<g transform="rotate(-40 50 50)"><rect x="24" y="42" width="44" height="16" fill="#ff8a6b"/><rect x="16" y="42" width="10" height="16" rx="3" fill="#ec9fc2"/><path d="M68 42l16 8-16 8z" fill="#ffe7c2"/><path d="M78 47l6 3-6 3z" fill="#23234f"/></g>${STAR(78,22,7,'#fff')}`],
+ ["Game pad","#ff8a6b",`<rect x="14" y="34" width="72" height="34" rx="17" fill="#23234f"/><path d="M30 44v14M23 51h14" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="66" cy="46" r="4.5" fill="#ffc94a"/><circle cx="74" cy="54" r="4.5" fill="#6cc48a"/>`],
+ ["Trophy","#7aa7ff",`<path d="M32 22h36v14c0 14-8 22-18 22s-18-8-18-22z" fill="#ffc94a"/><path d="M32 28h-10c0 10 6 14 12 14M68 28h10c0 10-6 14-12 14" stroke="#ffc94a" stroke-width="5" fill="none"/><rect x="45" y="58" width="10" height="12" fill="#e0a92e"/><rect x="34" y="70" width="32" height="10" rx="3" fill="#e0a92e"/>`],
+ ["Gold medal","#e5484d",`<path d="M34 12l10 30h12l10-30z" fill="#7aa7ff"/><circle cx="50" cy="62" r="22" fill="#ffc94a"/>${STAR(50,62,13,'#fff')}`],
+ ["Crown","#b28dff",`<path d="M18 70l6-36 16 16 10-22 10 22 16-16 6 36z" fill="#ffc94a"/><rect x="18" y="70" width="64" height="10" rx="3" fill="#e0a92e"/><circle cx="50" cy="56" r="5" fill="#e5484d"/>`],
+ ["Bright idea","#23234f",`<circle cx="50" cy="42" r="22" fill="#ffe08a"/><rect x="40" y="62" width="20" height="14" rx="3" fill="#c0c6e8"/><path d="M42 82h16" stroke="#c0c6e8" stroke-width="5" stroke-linecap="round"/><path d="M44 46l6-8 6 8" stroke="#e0a92e" stroke-width="3" fill="none"/>`],
+ ["Story book","#45c2c9",`<path d="M14 28q18-6 36 4v46q-18-10-36-4z" fill="#fff"/><path d="M86 28q-18-6-36 4v46q18-10 36-4z" fill="#ffe7c2"/><path d="M22 40q10-3 20 2M22 50q10-3 20 2M58 42q10-5 20-2" stroke="#c0c6e8" stroke-width="3" fill="none"/>`],
+ ["Big heart","#ffc94a",`<path d="M50 80C20 60 14 44 22 32c8-12 22-10 28 2 6-12 20-14 28-2 8 12 2 28-28 48z" fill="#e5484d"/><circle cx="36" cy="38" r="5" fill="#fff8"/>`],
+ ["Surprise gift","#ec9fc2",`<rect x="20" y="42" width="60" height="40" rx="4" fill="#7aa7ff"/><rect x="16" y="32" width="68" height="14" rx="3" fill="#9fc0ff"/><rect x="45" y="32" width="10" height="50" fill="#ffc94a"/><path d="M50 32c-10-14-24-10-16 0M50 32c10-14 24-10 16 0" stroke="#ffc94a" stroke-width="5" fill="none"/>`]
+];
+const stickerSVG=(i,size=90)=>`<svg viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${STICKERS[i][0]} sticker"><circle cx="50" cy="50" r="48" fill="${STICKERS[i][1]}" stroke="#fff" stroke-width="4"/>${STICKERS[i][2]}</svg>`;
+
+</script>
+<script>
+{
+const BONG="data:image/png;base64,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";
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ul=s=>esc(s).replace(/\[(.+?)\]/g,'<u>$1</u>');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L="ABCD";
+const COLORS=["#f28fb5","#7aa7ff","#ffb547","#6cc48a","#b28dff","#ff8a6b","#45c2c9"];
+const TEST_MIN=25;
+let S={stars:{},tests:[],stk:[],best:{}};
+try{const d=JSON.parse(localStorage.getItem('bong-grammar-v1')||'{}');if(d&&d.stars)S=Object.assign(S,d);S.stk=S.stk||[];S.best=S.best||{};S.hist=S.hist||[]}catch(e){}
+const save=()=>{try{localStorage.setItem('bong-grammar-v1',JSON.stringify(S))}catch(e){}};
+const total=()=>Object.values(S.stars).reduce((a,b)=>a+b,0)+S.tests.reduce((a,t)=>a+(t.st||0),0);
+const rank=n=>n>=80?"Galaxy Captain":n>=45?"Star Pilot":n>=20?"Moon Explorer":n>=5?"Rocket Cadet":"Launch Pad";
+const bong=(s)=>`<div class="badge" style="width:${s}px;height:${s}px;padding:${Math.round(s*0.12)}px"><img class="bong" src="${BONG}" alt="Bông"></div>`;
+const starRow=(n,max=3)=>`<span class="stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(max-n)}</span></span>`;
+let timer=null;
+const stopTimer=()=>{if(timer){clearInterval(timer);timer=null}};
+const go=fn=>{stopTimer();fn();window.scrollTo(0,0)};
+
+/* ---------- HOME ---------- */
+function home(){
+  const n=total();
+  const last=(S.hist||[]).slice(-5).reverse();
+  app.innerHTML=`
+  <div class="hero">${bong(170)}
+    <div><h1>Hi! I'm Bông.</h1>
+      <div class="row" style="margin-top:10px"><span class="pill"><span class="starI">★</span> ${n} stars</span><span class="pill">${rank(n)}</span><button class="pill" data-go="stk" style="border:0;min-height:40px">Sticker book · ${S.stk.length} / ${STICKERS.length}</button><button class="pill" data-go="hist2" style="border:0;min-height:40px">My results · ${(S.hist||[]).length}</button></div>
+      <div class="bubble">Every grammar point is a flight stop. Finish a stop, collect stars ★ and stickers. Ready for take-off?</div></div>
+  </div>
+  <div class="modes">
+    <button class="mode a" data-go="map"><b>Grammar flights</b><span>${LESSONS.length} lessons from your Semester 1 outline</span></button>
+    <button class="mode b" data-go="out"><b>Semester 1 Test</b><span>${TEST_MIN} minutes · 30 questions from your outline</span></button>
+    <button class="mode c" data-go="extra"><b>Extra practice test</b><span>${TEST_MIN} minutes · new questions, same structure</span></button>
+    <button class="mode d" data-go="full"><b>Full outline</b><span>Every outline exercise (no listening) · no time limit</span></button>
+  </div>
+  <div class="secT" id="map"><h2>Star map</h2><span class="muted" style="color:#c9cbf0">Tap a planet to start a lesson</span></div>
+  <div class="map">${LESSONS.map((l,i)=>`
+    <button class="stop" data-l="${i}"><span class="planet" style="background:${COLORS[i%COLORS.length]}">${i+1}</span>
+    <span><small>Stop ${i+1}</small><span class="nm">${esc(l.t)}</span><br>${starRow(S.stars[l.id]||0)}</span></button>`).join('')}
+  </div>
+  ${last.length?`<div class="card hist"><div class="row" style="justify-content:space-between"><h3>Recent tests</h3><button class="btn y" data-go="hist" style="min-height:44px;font-size:16px">See all results</button></div><table>${last.map((t,i)=>`<tr data-h="${i}" style="cursor:pointer"><td>${esc(t.name)}</td><td class="muted">${esc(t.d)}</td><td>${starRow(t.st||0)}</td><td>${t.sc} / 10 ›</td></tr>`).join('')}</table></div>`:''}`;
+  app.querySelectorAll('tr[data-h]').forEach(r=>r.onclick=()=>go(()=>showResult(last[+r.dataset.h])));
+  const hb=app.querySelector('[data-go=hist]');if(hb)hb.onclick=()=>go(histView);
+  app.querySelector('[data-go=hist2]').onclick=()=>go(histView);
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>go(()=>lesson(+b.dataset.l)));
+  app.querySelector('[data-go=map]').onclick=()=>document.getElementById('map').scrollIntoView({behavior:'smooth'});
+  app.querySelector('[data-go=out]').onclick=()=>go(()=>startTest(buildTest('out')));
+  app.querySelector('[data-go=extra]').onclick=()=>go(()=>startTest(buildTest('extra')));
+  app.querySelector('[data-go=full]').onclick=()=>go(fullMenu);
+  app.querySelector('[data-go=stk]').onclick=()=>go(stickerBook);
+}
+
+/* ---------- LESSON ---------- */
+function picSVG(){
+  const box=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#8fc3ff" stroke="#3d6fb8" stroke-width="2"/>`;
+  const tbl=`<rect x="25" y="34" width="50" height="6" rx="2" fill="#c98b55"/><rect x="29" y="40" width="5" height="26" fill="#a86d3c"/><rect x="66" y="40" width="5" height="26" fill="#a86d3c"/>`;
+  const ball=(x,y,r=8)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc94a" stroke="#c99418" stroke-width="2"/>`;
+  const gr=`<line x1="4" y1="66" x2="96" y2="66" stroke="#c5c9ea" stroke-width="2"/>`;
+  const S=[["in",gr+box(32,36,36,30)+ball(50,54,8)+`<rect x="32" y="56" width="36" height="10" fill="#8fc3ff" stroke="#3d6fb8" stroke-width="2"/>`],
+   ["on",gr+box(32,40,36,26)+ball(50,31)],
+   ["under",gr+tbl+ball(50,57)],
+   ["above",gr+tbl+ball(50,14)],
+   ["below",`<rect x="20" y="16" width="60" height="5" rx="2" fill="#c98b55"/>`+gr+ball(50,57)],
+   ["next to",gr+box(22,40,30,26)+ball(68,57)],
+   ["behind",gr+ball(56,36,9)+box(32,40,36,26)],
+   ["in front of",gr+box(32,30,36,30)+ball(50,57,9)],
+   ["between",gr+box(8,40,26,26)+box(66,40,26,26)+ball(50,57)],
+   ["to the left of",gr+box(50,40,32,26)+ball(28,57)],
+   ["to the right of",gr+box(18,40,32,26)+ball(72,57)]];
+  return `<div class="pics">${S.map(([n,g])=>`<figure><svg viewBox="0 0 100 72" role="img" aria-label="The ball is ${n} the box">${g}</svg>${n}</figure>`).join('')}</div><p class="muted" style="font-size:15px;margin:0">Yellow ball, blue box, brown table or shelf.</p>`;
+}
+function lesson(i){
+  const l=LESSONS[i];
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="back">← Star map</button><span class="pill">Stop ${i+1} of ${LESSONS.length} · ${starRow(S.stars[l.id]||0)}</span></div>
+  <div class="card">
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${bong(96)}<div class="bubble" style="background:#fdf1f7;flex:1">${esc(l.say)}</div></div>
+    <h1 style="margin-top:16px">${esc(l.t)}</h1>
+    <div class="magic"><div class="n">${esc(l.magic[0])}</div><div class="l">${esc(l.magic[1])}</div></div>
+    ${l.pic?picSVG():''}
+    ${l.rows?`<div class="tbl"><table><tr>${l.rows[0].map(h=>`<th>${h}</th>`).join('')}</tr>${l.rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`:''}
+    ${l.pts.length?`<ul class="pts">${l.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}
+    <div class="tip">Bông's trick: ${l.tip}</div>
+    <p class="book">${esc(l.book)}</p>
+    <div class="nav"><button class="btn y" id="quiz">Quick check · 6 questions</button>
+    ${i+1<LESSONS.length?`<button class="btn w" id="next">Next stop →</button>`:''}</div>
+  </div>`;
+  document.getElementById('back').onclick=()=>go(home);
+  document.getElementById('quiz').onclick=()=>go(()=>quiz(i));
+  const nx=document.getElementById('next');if(nx)nx.onclick=()=>go(()=>lesson(i+1));
+}
+
+/* ---------- QUICK CHECK (instant feedback) ---------- */
+function mcFrom(b){return {type:'mc',tag:b[0],q:esc(b[1]),opts:b[2].map((o,k)=>({h:esc(o),ok:k===0})),why:b[3]}}
+function quiz(i){
+  const l=LESSONS[i];
+  const qs=shuf(BANK.filter(b=>b[0]===l.id)).slice(0,6).map(mcFrom).map(q=>(q.opts=shuf(q.opts),q));
+  let k=0,right=0,picked=null;
+  const draw=()=>{
+    const q=qs[k];
+    app.innerHTML=`
+    <div class="top"><button class="btn ghost" id="back">← Lesson</button><span class="pill">${esc(l.t)} · ${k+1} / ${qs.length}</span></div>
+    <div class="card"><div class="qtext">${q.q}</div>
+      <div class="opts">${q.opts.map((o,j)=>`<button class="opt ${picked===null?'':o.ok?'ok':j===picked?'no':''}" data-j="${j}" ${picked!==null?'disabled':''}><span class="k">${L[j]}</span><span>${o.h}</span></button>`).join('')}</div>
+      ${picked!==null?`<div class="fb ${q.opts[picked].ok?'ok':'no'}">${q.opts[picked].ok?'Correct! ':'Not quite. '}${esc(q.why)}</div>
+      <div class="nav"><span></span><button class="btn g" id="nx">${k+1<qs.length?'Next →':'See my stars'}</button></div>`:''}
+    </div>`;
+    document.getElementById('back').onclick=()=>go(()=>lesson(i));
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{picked=+b.dataset.j;if(q.opts[picked].ok)right++;draw()});
+    const nx=document.getElementById('nx');
+    if(nx)nx.onclick=()=>{picked=null;k++;k<qs.length?draw():done()};
+  };
+  const done=()=>{
+    const st=right>=6?3:right>=4?2:right>=2?1:0;
+    S.stars[l.id]=Math.max(S.stars[l.id]||0,st);
+    const newStk=st===3&&!S.stk.includes(i)?(S.stk.push(i),i):null;save();
+    if(st===3)confetti();
+    app.innerHTML=`<div class="card score">${bong(140)}<div>
+      <h2>${right} / ${qs.length} correct</h2><p style="font-size:30px;margin:6px 0">${starRow(st)}</p>
+      <p>${st===3?'Perfect flight! You are a star pilot.':st>=2?'Great flying! One more try for 3 stars?':'Let\'s read the lesson again, then try once more. You can do it!'}</p>
+      <div class="row"><button class="btn y" id="again">Try again (new order)</button><button class="btn w" id="les">Back to lesson</button><button class="btn w" id="map">Star map</button></div></div></div>`;
+    document.getElementById('again').onclick=()=>go(()=>quiz(i));
+    document.getElementById('les').onclick=()=>go(()=>lesson(i));
+    document.getElementById('map').onclick=()=>go(home);
+    if(newStk!==null)setTimeout(()=>showSticker(newStk),400);
+  };
+  draw();
+}
+
+/* ---------- TEST BUILDER ---------- */
+function pickDiverse(pool,n){
+  const out=[],cnt={},rest=[];
+  for(const it of shuf(pool)){const t=it[0];if(out.length<n&&(cnt[t]||0)<2){out.push(it);cnt[t]=(cnt[t]||0)+1}else rest.push(it)}
+  while(out.length<n&&rest.length)out.push(rest.shift());
+  return out;
+}
+function buildTest(kind){
+  const src=kind==='out'?OUT:EXTRA;
+  const mcPool=kind==='out'?OUT.mc.map(m=>[m[0],m[1],m[2],m[3],m[4]]):BANK.map(b=>[b[0],b[1],b[2],0,b[3]]);
+  const mk=(tag,q,opts,a,why,extra={})=>Object.assign({type:'mc',tag,q,opts:opts.map((o,k)=>({h:o,ok:k===a})),why},extra);
+  const parts=[];
+  parts.push({title:'Pronunciation',intro:'Choose the word whose underlined part is pronounced differently.',
+    qs:shuf(src.pron).slice(0,2).map(p=>mk('phon','',p[0].map(ul),p[1],p[2]))});
+  parts.push({title:'Word stress',intro:'Choose the word whose main stress is different from the other three.',
+    qs:shuf(src.stress).slice(0,2).map(p=>mk('stress','',p[0].map(esc),p[1],p[2]))});
+  parts.push({title:'Grammar & vocabulary',intro:'Choose the best answer.',
+    qs:pickDiverse(mcPool,12).map(m=>mk(m[0],esc(m[1]),m[2].map(esc),m[3],m[4]))});
+  const c=shuf(src.cloze)[0];
+  parts.push({title:'Read the notice',intro:'Choose the best word for each numbered blank.',
+    qs:c.q.map((x,n)=>mk(x[0],`Blank (${n+1})`,x[1].map(esc),x[2],x[3],{pass:{title:c.title,text:c.text,n:n+1}}))});
+  const r=shuf(src.read)[0];
+  parts.push({title:'Reading',intro:'Read the text and choose the correct answer.',
+    qs:shuf(r.q).slice(0,4).map(x=>mk('read',esc(x[0]),x[1].map(esc),x[2],x[3],{pass:{title:r.title,text:r.text}}))});
+  parts.push({title:'Make a sentence',intro:'Choose the sentence that is made from the given words.',
+    qs:shuf(src.cues).slice(0,2).map(m=>mk(m[0],esc(m[1]),m[2].map(esc),m[3],m[4]))});
+  parts.push({title:'Build the sentence',intro:'Tap the words in the right order to make a sentence.',
+    qs:shuf(src.order).slice(0,4).map(o=>({type:'order',tag:o[0],q:'',tiles:o[1].split('/').map(s=>s.trim()).filter(Boolean),ans:o[2],why:o[3]}))});
+  return {kind,parts,name:kind==='out'?'Semester 1 Test':'Extra practice test',timed:true};
+}
+const norm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[.?!]/g,'').replace(/\s+,/g,',').replace(/\s+/g,' ').trim();
+function reshuffle(T){
+  T.parts.forEach(p=>{
+    if(p.qs.some(q=>q.pass)){
+      const groups=[];p.qs.forEach(q=>{const g=q.pass?q.pass.title:'_'+groups.length;let G=groups.find(x=>x.g===g);if(!G)groups.push(G={g,qs:[]});G.qs.push(q)});
+      p.qs=shuf(groups).flatMap(G=>G.qs[0].pass&&G.qs[0].pass.n?G.qs:shuf(G.qs));
+    }else p.qs=shuf(p.qs);
+    p.qs.forEach(q=>{
+      if(q.type==='write')return;
+      if(q.type==='mc')q.opts=shuf(q.opts);
+      else{let t;do{t=shuf(q.tiles)}while(q.tiles.length>2&&q.ans.some(a=>norm(t.join(' '))===norm(a)));q.tiles=t}
+    });
+  });
+  return T;
+}
+
+/* ---------- FULL OUTLINE ---------- */
+const mkq=(tag,q,opts,a,why,extra={})=>Object.assign({type:'mc',tag,q,opts:opts.map((o,k)=>({h:o,ok:k===a})),why},extra);
+const blanks=(t,tagOf)=>t.q.map((x,n)=>mkq(x[0],`Blank (${n+1})`,x[1].map(esc),x[2],x[3],{pass:{title:t.title,text:t.text,n:n+1}}));
+const orderQ=o=>({type:'order',tag:o[0],q:'',tiles:o[1].split('/').map(s=>s.trim()).filter(Boolean),ans:o[2],why:o[3]});
+const MISSIONS=[
+ {key:'pron',title:'Pronunciation',intro:'Choose the word whose underlined part is pronounced differently.',src:'Exercise 3 + Practice test Q11–12',make:()=>OUT.pron.map(p=>mkq('phon','',p[0].map(ul),p[1],p[2]))},
+ {key:'stress',title:'Word stress',intro:'Choose the word whose main stress is different from the other three.',src:'Exercise 4 + Practice test Q13–14',make:()=>OUT.stress.map(p=>mkq('stress','',p[0].map(esc),p[1],p[2]))},
+ {key:'mc',title:'Grammar & vocabulary',intro:'Choose the best answer.',src:'Exercise 5 + Practice test Q15–22',make:()=>OUT.mc.map(m=>mkq(m[0],esc(m[1]),m[2].map(esc),m[3],m[4]))},
+ {key:'cloze',title:'Notices with blanks',intro:'Choose the best word for each numbered blank.',src:'Exercise 6 + Practice test Q23–26',make:()=>OUT.cloze.flatMap(c=>blanks(c))},
+ {key:'notice',title:'Notices & messages',intro:'Read and choose the correct answer.',src:'Exercise 7 + Practice test Q37–38',make:()=>FULLX.notices.map(x=>mkq('read',esc(x.q),x.o.map(esc),x.a,x.why,{pass:{title:x.title,text:x.text}}))},
+ {key:'insert',title:'Missing sentences',intro:'Choose the phrase or sentence that best fits each numbered blank.',src:'Exercise 8 + Practice test Q27–30',make:()=>FULLX.insert.flatMap(t=>t.ans.map((a,n)=>mkq('read',`Blank (${n+1})`,(t.each?t.each[n]:t.opts).map(esc),a,t.why[n],{pass:{title:t.title,text:t.text,n:n+1}})))},
+ {key:'read',title:'Reading',intro:'Read the text and choose the correct answer.',src:'Exercise 9 + Practice test Q31–36',make:()=>OUT.read.flatMap(r=>r.q.map(x=>mkq('read',esc(x[0]),x[1].map(esc),x[2],x[3],{pass:{title:r.title,text:r.text}})))},
+ {key:'email',title:'Emails with blanks',intro:'Choose the best answer for each numbered blank.',src:'Exercise 10',make:()=>FULLX.email.flatMap(c=>blanks(c))},
+ {key:'order',title:'Build the sentence',intro:'Tap the words in the right order to make a sentence.',src:'Exercise 11 + Practice test Q41–45',make:()=>OUT.order.map(orderQ).concat(FULLX.orderLong.map(orderQ))},
+ {key:'rewrite',title:'Rewrite the sentence',intro:'Write a new sentence with the same meaning. Use the word in yellow and do not change it.',src:'Exercise 12 + Practice test Q46–50',make:()=>FULLX.rewrite.map(r=>({type:'write',tag:r[0],q:esc(r[1]),key:r[2],start:r[3],ans:r[4],why:'Model answer: '+r[4][0]}))},
+ {key:'cues',title:'Make a sentence',intro:'Choose the sentence that is made from the given words.',src:'Exercise 13 + Practice test Q39–40',make:()=>OUT.cues.map(m=>mkq(m[0],esc(m[1]),m[2].map(esc),m[3],m[4]))}
+];
+function buildFull(k){
+  const ms=k==='all'?MISSIONS:MISSIONS.filter(m=>m.key===k);
+  return {kind:'full',mkey:k,name:k==='all'?'Full outline':'Outline: '+ms[0].title,timed:false,
+    parts:ms.map(m=>({title:m.title,intro:m.intro,qs:m.make()}))};
+}
+function fullMenu(){
+  const cnt=MISSIONS.map(m=>m.make().length),all=cnt.reduce((a,b)=>a+b,0);
+  const best=k=>S.best[k]!==undefined?`<b>${S.best[k]} / 10</b>`:'<span class="muted">not yet</span>';
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="back">← Home</button><span class="pill">Full outline · no time limit</span></div>
+  <div class="card">
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${bong(96)}<div class="bubble" style="background:#fdf1f7;flex:1">Here is every exercise from your outline, except listening. Do one mission at a time, or all ${all} questions in one big flight!</div></div>
+    <div class="nav"><span class="muted" style="font-weight:700">Best score shown on the right</span><button class="btn y" data-m="all">Do everything · ${all} questions</button></div>
+    ${MISSIONS.map((m,i)=>`<div class="mis"><div><b>${i+1}. ${esc(m.title)}</b> · ${cnt[i]} questions<div class="muted" style="font-size:15px">${esc(m.src)} · best: ${best(m.key)}</div></div><button class="btn w" data-m="${m.key}" style="min-height:48px">Start</button></div>`).join('')}
+  </div>`;
+  document.getElementById('back').onclick=()=>go(home);
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>go(()=>startTest(buildFull(b.dataset.m))));
+}
+
+/* ---------- STICKERS ---------- */
+function stickerBook(){
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="back">← Home</button><span class="pill">${S.stk.length} / ${STICKERS.length} stickers</span></div>
+  <div class="card">
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${bong(96)}<div class="bubble" style="background:#fdf1f7;flex:1">Get 3 stars in a lesson's quick check to win its sticker. Score 8 or more in a test to win a surprise sticker!</div></div>
+    <h2 style="margin:18px 0 6px">Lesson stickers</h2>
+    <div class="stk">${STICKERS.slice(0,14).map((s,i)=>`<figure class="${S.stk.includes(i)?'':'lock'}">${stickerSVG(i)}<div>${S.stk.includes(i)?esc(s[0]):'Stop '+(i+1)}</div></figure>`).join('')}</div>
+    <h2 style="margin:22px 0 6px">Test stickers</h2>
+    <div class="stk">${STICKERS.slice(14).map((s,j)=>{const i=j+14;return `<figure class="${S.stk.includes(i)?'':'lock'}">${stickerSVG(i)}<div>${S.stk.includes(i)?esc(s[0]):'???'}</div></figure>`}).join('')}</div>
+  </div>`;
+  document.getElementById('back').onclick=()=>go(home);
+}
+function showSticker(i){
+  confetti();
+  modal(`<h3>New sticker!</h3><div style="margin:10px auto">${stickerSVG(i,150)}</div><p style="font-weight:800;font-size:20px;margin:0">${esc(STICKERS[i][0])}</p>`,[['Sticker book','w',()=>go(stickerBook)],['Yay!','y',null]]);
+}
+
+/* ---------- TEST RUNNER ---------- */
+let R=null;
+function startTest(T){
+  reshuffle(T);
+  const list=[];T.parts.forEach((p,pi)=>p.qs.forEach(q=>list.push(Object.assign(q,{pi}))));
+  R={T,list,ans:{},idx:0,start:Date.now(),end:T.timed?Date.now()+TEST_MIN*60000:null};
+  drawQ();
+  timer=setInterval(tick,1000);
+}
+function tick(){
+  if(!R.end){const el=document.getElementById('timer'),u=Math.round((Date.now()-R.start)/1000);if(el)el.textContent=`${Math.floor(u/60)}:${String(u%60).padStart(2,'0')}`;return}
+  const left=Math.max(0,Math.round((R.end-Date.now())/1000));
+  const el=document.getElementById('timer');
+  if(el){el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.classList.toggle('low',left<=300)}
+  if(left<=0){stopTimer();finish(true)}
+}
+function passHTML(q){
+  let t=esc(q.pass.text);
+  if(q.pass.n){t=t.replace(`(${q.pass.n}) ___`,`<mark>(${q.pass.n}) ______</mark>`)}
+  return `<div class="passage"><h4>${esc(q.pass.title)}</h4>${t}</div>`;
+}
+function drawQ(){
+  const q=R.list[R.idx],p=R.T.parts[q.pi],a=R.ans[R.idx];
+  const answered=i=>{const v=R.ans[i];if(v===undefined)return false;if(Array.isArray(v))return v.length>0;if(typeof v==='string'){const q=R.list[i];return v.trim().length>0&&v.trim()!==(q.start||'').trim()}return true};
+  let body='';
+  if(q.type==='mc'){
+    body=`<div class="opts">${q.opts.map((o,j)=>`<button class="opt ${a===j?'sel':''}" data-j="${j}"><span class="k">${L[j]}</span><span>${o.h}</span></button>`).join('')}</div>`;
+  }else if(q.type==='write'){
+    body=`<div class="qtext">${q.q}</div><p style="margin:0 0 8px">Key word: <span class="key">${esc(q.key)}</span>${q.start?` · Start with: <b>${esc(q.start)} ...</b>`:''}</p>
+    <textarea class="wr" id="wr" autocapitalize="sentences" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Write your sentence here">${esc(a||(q.start?q.start+' ':''))}</textarea>`;
+  }else{
+    const sel=a||[];
+    const end=/[?]$/.test(q.ans[0])?'?':'.';
+    body=`<div class="line" id="line">${sel.map((ti,k)=>`<button class="tile" data-k="${k}">${esc(q.tiles[ti])}</button>`).join('')}${sel.length===q.tiles.length?`<b style="font-size:22px">${end}</b>`:''}</div>
+    <div class="row">${q.tiles.map((t,ti)=>`<button class="tile ${sel.includes(ti)?'used':''}" data-t="${ti}">${esc(t)}</button>`).join('')}</div>
+    <div style="margin-top:10px"><button class="btn w" id="clr" style="min-height:44px;font-size:16px">Clear</button></div>`;
+  }
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="quit">✕ Quit</button>
+    <span class="pill">${esc(R.T.name)}</span><span class="timer" id="timer" title="${R.end?'Time left':'Time spent'}">${R.end?TEST_MIN+':00':'0:00'}</span></div>
+  <div class="grid">${R.list.map((x,i)=>`<button class="${answered(i)?'done':''} ${i===R.idx?'cur':''}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div>
+  <div class="card">
+    <div class="part">Part ${q.pi+1} · ${esc(p.title)}</div>
+    <div class="muted" style="font-weight:700;font-size:16px">${esc(p.intro)}</div>
+    <h3 style="margin:10px 0 4px">Question ${R.idx+1}</h3>
+    ${q.pass?passHTML(q):''}
+    ${q.q&&q.type!=='write'?`<div class="qtext">${q.q}</div>`:''}
+    ${body}
+    <div class="nav"><button class="btn w" id="prev" ${R.idx===0?'disabled':''}>← Back</button>
+    ${R.idx<R.list.length-1?`<button class="btn g" id="next">Next →</button>`:`<button class="btn y" id="sub">Submit</button>`}</div>
+  </div>
+  <div class="nav"><span></span><button class="btn ghost" id="sub2">Submit test</button></div>`;
+  tick();
+  app.querySelectorAll('.grid [data-i]').forEach(b=>b.onclick=()=>{R.idx=+b.dataset.i;drawQ()});
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{R.ans[R.idx]=+b.dataset.j;drawQ()});
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const s=(R.ans[R.idx]||[]).slice();s.push(+b.dataset.t);R.ans[R.idx]=s;drawQ()});
+  app.querySelectorAll('#line [data-k]').forEach(b=>b.onclick=()=>{const s=R.ans[R.idx].slice();s.splice(+b.dataset.k,1);R.ans[R.idx]=s;drawQ()});
+  const w=document.getElementById('wr');if(w){w.oninput=()=>{R.ans[R.idx]=w.value;const g=app.querySelector(`.grid [data-i="${R.idx}"]`);if(g)g.classList.toggle('done',answered(R.idx))}}
+  const c=document.getElementById('clr');if(c)c.onclick=()=>{R.ans[R.idx]=[];drawQ()};
+  document.getElementById('prev').onclick=()=>{if(R.idx>0){R.idx--;drawQ()}};
+  const n=document.getElementById('next');if(n)n.onclick=()=>{R.idx++;drawQ()};
+  const ask=()=>{const left=R.list.filter((_,i)=>!answered(i)).length;
+    modal(`<h3>Submit your test?</h3><p>${left?`You still have <b>${left}</b> unanswered question${left>1?'s':''}.`:'You answered every question. Great job!'}</p>`,[['Keep working','w',null],['Submit','y',()=>{stopTimer();finish(false)}]])};
+  const s=document.getElementById('sub');if(s)s.onclick=ask;
+  document.getElementById('sub2').onclick=ask;
+  document.getElementById('quit').onclick=()=>modal('<h3>Quit this test?</h3><p>Your answers will not be saved.</p>',[['Stay','w',null],['Quit','y',()=>go(home)]]);
+}
+function modal(html,btns){
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card">${html}<div class="row" style="justify-content:center;margin-top:12px">${btns.map((b,i)=>`<button class="btn ${b[1]}" data-b="${i}">${b[0]}</button>`).join('')}</div></div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{m.remove();const f=btns[+b.dataset.b][2];if(f)f()});
+}
+function isRight(q,a){
+  if(a===undefined)return false;
+  if(q.type==='mc')return q.opts[a].ok;
+  if(q.type==='write'){let u=wnorm(a);const st=wnorm(q.start||'');if(st&&!u.startsWith(st))u=st+' '+u;return q.ans.some(x=>wnorm(x)===u)}
+  return a.length===q.tiles.length&&q.ans.some(x=>norm(a.map(i=>q.tiles[i]).join(' '))===norm(x));
+}
+const CONTR={"i've":"i have","i'm":"i am","isn't":"is not","aren't":"are not","haven't":"have not","hasn't":"has not","can't":"cannot","can not":"cannot","don't":"do not","doesn't":"does not","didn't":"did not","it's":"it is","we've":"we have","they've":"they have","she's":"she is","he's":"he is","won't":"will not","couldn't":"could not","vietnam":"viet nam"," 2 ":" two "," 6 ":" six "};
+function wnorm(s){s=' '+String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[.,!?;:"]/g,' ').replace(/\s+/g,' ').trim()+' ';for(const k in CONTR)s=s.split(k.startsWith(' ')?k:k).join(CONTR[k]);return s.replace(/\s+/g,' ').trim()}
+function showAns(q,a){
+  if(a===undefined||(Array.isArray(a)&&!a.length)||(typeof a==='string'&&!a.trim()))return '<i>No answer</i>';
+  if(q.type==='write')return esc(a);
+  if(q.type==='mc')return `${L[a]}. ${q.opts[a].h}`;
+  return esc(a.map(i=>q.tiles[i]).join(' ').replace(/\s+,/g,','));
+}
+function finish(auto){
+  const ps=[],qs=R.list.map(q=>{
+    const o={pi:q.pi,type:q.type,tag:q.tag,q:q.q,why:q.why};
+    if(q.opts)o.opts=q.opts.map(x=>({h:x.h,ok:x.ok}));
+    if(q.tiles){o.tiles=q.tiles.slice();o.ans=q.ans.slice()}
+    if(q.type==='write'){o.key=q.key;o.start=q.start;o.ans=q.ans.slice()}
+    if(q.pass){let k=ps.findIndex(p=>p.title===q.pass.title);if(k<0){ps.push({title:q.pass.title,text:q.pass.text});k=ps.length-1}o.pk=k;if(q.pass.n)o.pn=q.pass.n}
+    return o;
+  });
+  const ans=R.list.map((_,i)=>R.ans[i]===undefined?null:R.ans[i]);
+  const right=R.list.filter((q,i)=>isRight(q,R.ans[i])).length,n=R.list.length;
+  const sc=Math.round(right/n*100)/10;
+  const st=sc>=9?3:sc>=7?2:sc>=5?1:0;
+  const d=new Date(),dur=Math.round((Date.now()-R.start)/1000);
+  const rec={id:Date.now(),k:R.T.kind,name:R.T.name,mkey:R.T.mkey||null,timed:R.T.timed,sc,st,right,n,auto:!!auto,dur,
+    d:`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,
+    parts:R.T.parts.map(p=>({title:p.title,intro:p.intro})),ps,qs,ans};
+  if(R.T.mkey)S.best[R.T.mkey]=Math.max(S.best[R.T.mkey]||0,sc);
+  const pool=STICKERS.map((_,i)=>i).filter(i=>i>=14&&!S.stk.includes(i));
+  const newStk=sc>=8&&pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+  if(newStk!==null)S.stk.push(newStk);
+  S.tests.push({k:rec.k,name:rec.name,sc,st,d:rec.d});
+  if(S.tests.length>30)S.tests=S.tests.slice(-30);
+  S.hist=(S.hist||[]).concat(rec).slice(-15);
+  save();
+  if(!S.hist.some(h=>h.id===rec.id)){S.hist=S.hist.slice(-5);save()} // storage fallback
+  if(st===3)confetti();
+  showResult(rec,{fresh:true});
+  if(newStk!==null)setTimeout(()=>showSticker(newStk),600);
+}
+const recQs=rec=>rec.qs.map(o=>{const q=Object.assign({},o);if(o.pk!==undefined)q.pass=Object.assign({},rec.ps[o.pk],o.pn?{n:o.pn}:{});return q});
+function recToT(rec){
+  const qs=recQs(rec),parts=rec.parts.map((p,pi)=>({title:p.title,intro:p.intro,qs:qs.filter(q=>q.pi===pi).map(q=>{const c=Object.assign({},q);if(c.opts)c.opts=c.opts.map(x=>Object.assign({},x));if(c.tiles)c.tiles=c.tiles.slice();return c})}));
+  return {kind:rec.k,name:rec.name,mkey:rec.mkey,timed:rec.timed,parts};
+}
+const fmtDur=s=>`${Math.floor(s/60)} min ${s%60} s`;
+function qCard(rec,q,i,a,ok){
+  const right=q.type==='mc'?q.opts.findIndex(o=>o.ok):-1;
+  const guide=LESSONS.findIndex(l=>l.id===q.tag);
+  return `<div class="wrong"><span class="chip" style="${ok?'background:#ecf8ed;color:#2f7a36':'background:#fdeeee;color:#b3262b'}">Q${i+1} · ${ok?'Correct':'Wrong'} · ${esc(rec.parts[q.pi].title)}</span>
+    ${q.pass?`<details style="margin-top:6px"><summary class="muted" style="font-weight:700;cursor:pointer">${esc(q.pass.title)}${q.pass.n?` · blank (${q.pass.n})`:''} · show text</summary>${passHTML(q)}</details>`:''}
+    ${q.type==='write'?`<div style="font-weight:700;margin-top:6px">${q.q} <span class="key">${esc(q.key)}</span></div>`:''}
+    ${q.q&&q.type!=='write'&&!(q.pass&&q.pass.n)?`<div style="font-weight:700;margin-top:6px">${q.q}</div>`:''}
+    ${!q.q&&q.type==='mc'?`<div style="font-weight:700;margin-top:6px">${q.opts.map((o,j)=>L[j]+'. '+o.h).join(' &nbsp; ')}</div>`:''}
+    ${q.type==='order'?`<div class="muted" style="margin-top:6px">${esc(q.tiles.join(' / '))}</div>`:''}
+    <div>Your answer: <span class="${ok?'c':'y'}">${showAns(q,a===null?undefined:a)}</span></div>
+    ${ok?'':`<div>Correct: <span class="c">${q.type==='mc'?`${L[right]}. ${q.opts[right].h}`:esc(q.ans[0])}</span></div>`}
+    <div class="muted">How to solve: ${esc(q.type==='write'?q.why:q.why)}</div>
+    ${q.type==='write'&&q.ans.length>1?`<div class="muted">Also accepted: ${q.ans.slice(1).map(esc).join(' · ')}</div>`:''}
+    ${!ok&&guide>=0?`<div style="margin-top:6px"><button class="btn w" data-l="${guide}" style="min-height:40px;font-size:15px">Review: lesson ${guide+1} · ${esc(LESSONS[guide].t)}</button></div>`:''}</div>`;
+}
+function showResult(rec,opt={}){
+  const qs=recQs(rec);
+  const res=qs.map((q,i)=>({q,i,a:rec.ans[i],ok:isRight(q,rec.ans[i]===null?undefined:rec.ans[i])}));
+  const sc=rec.sc,st=rec.st,right=res.filter(r=>r.ok).length,n=res.length;
+  const by={};res.forEach(r=>{const t=r.q.tag;by[t]=by[t]||{n:0,ok:0};by[t].n++;if(r.ok)by[t].ok++});
+  const weak=Object.entries(by).filter(([,v])=>v.ok<v.n).sort((x,y)=>(y[1].n-y[1].ok)-(x[1].n-x[1].ok));
+  const partStats=rec.parts.map((p,pi)=>{const rr=res.filter(r=>r.q.pi===pi);return [p.title,rr.filter(r=>r.ok).length,rr.length]});
+  const wrong=res.filter(r=>!r.ok);
+  const msg=sc>=9?'Amazing! You flew through this test like a comet!':sc>=7?'Great work! Fix the few mistakes below and you will reach 9+.':sc>=5?'Good effort! Let\'s review the planets below, then try again.':'Every pilot needs practice. Start with the first lesson below, then try again!';
+  let filter=wrong.length?'wrong':'all';
+  const listHTML=()=>(filter==='wrong'?wrong:res).map(r=>qCard(rec,r.q,r.i,r.a,r.ok)).join('')||'<p>No mistakes. Perfect!</p>';
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="home">← ${opt.fresh?'Home':'My results'}</button><span class="pill">${esc(rec.name)}${rec.auto?' · time is up':''}</span></div>
+  <div class="card score">${bong(140)}<div>
+    <div class="big">${sc} <span style="font-size:32px">/ 10</span></div>
+    <p style="margin:4px 0;font-size:30px">${starRow(st)}</p>
+    <p style="font-weight:800;margin:4px 0">${right} of ${n} correct · ${esc(rec.d)} · ${fmtDur(rec.dur||0)}</p>
+    <p class="bubble" style="background:#fdf1f7;margin:8px 0 0">${msg}</p></div></div>
+  <div class="card" style="margin-top:16px"><h3>Score by part</h3>
+    <div class="bars">${partStats.map(([t,o,m])=>`<div class="bar"><span>${esc(t)}</span><span>${o} / ${m}</span><i><b style="width:${Math.round(o/m*100)}%"></b></i></div>`).join('')}</div></div>
+  ${weak.length?`<div class="card" style="margin-top:16px"><h3>Bông's review plan</h3><p class="muted" style="margin:4px 0">Start from the top. Review the lesson, do its quick check, then retry the test.</p>
+    <div class="guide">${weak.map(([t,v],k)=>{const li=LESSONS.findIndex(l=>l.id===t);return `<div class="gitem"><div><b>${k+1}. ${esc(TAGS[t]||t)}</b> · ${v.n-v.ok} mistake${v.n-v.ok>1?'s':''}<div style="font-size:15px">${li>=0?esc(LESSONS[li].tip.replace(/<[^>]+>/g,'')):esc(TIPS[t]||TIPS.misc)}</div></div>${li>=0?`<button class="btn y" data-l="${li}" style="min-height:48px">Open lesson ${li+1}</button>`:''}</div>`}).join('')}</div></div>`:''}
+  <div class="row" style="margin:18px 0"><button class="btn y" id="retry">Try again (shuffled)</button>${rec.k==='full'?`<button class="btn g" id="new">Outline missions</button>`:`<button class="btn g" id="new">New ${rec.k==='out'?'outline set':'practice test'}</button>`}</div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>Review with solutions</h3>
+    <div class="row"><button class="btn ${filter==='wrong'?'y':'w'}" data-f="wrong" style="min-height:44px;font-size:16px">Mistakes (${wrong.length})</button><button class="btn ${filter==='all'?'y':'w'}" data-f="all" style="min-height:44px;font-size:16px">All questions (${n})</button></div></div>
+    <div id="qlist">${listHTML()}</div></div>`;
+  const bindL=()=>app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>go(()=>lesson(+b.dataset.l)));
+  bindL();
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;app.querySelectorAll('[data-f]').forEach(x=>x.className='btn '+(x.dataset.f===filter?'y':'w'));document.getElementById('qlist').innerHTML=listHTML();bindL()});
+  document.getElementById('home').onclick=()=>go(opt.fresh?home:histView);
+  document.getElementById('retry').onclick=()=>go(()=>startTest(recToT(rec)));
+  document.getElementById('new').onclick=()=>go(()=>rec.k==='full'?fullMenu():startTest(buildTest(rec.k)));
+  window.scrollTo(0,0);
+}
+function histView(){
+  const H=(S.hist||[]).slice().reverse();
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="back">← Home</button><span class="pill">Last ${H.length} of 15 tests</span></div>
+  <div class="card">
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${bong(96)}<div class="bubble" style="background:#fdf1f7;flex:1">${H.length?'Tap a test to see every answer, how to solve it, and what to review.':'No tests yet. Finish a test and it will appear here!'}</div></div>
+    ${H.length>1?`<h3 style="margin:18px 0 6px">Score trend</h3><div class="bars">${H.slice().reverse().map((h,i)=>`<div class="bar"><span>${i+1}. ${esc(h.name)} <span class="muted">· ${esc(h.d)}</span></span><span>${h.sc}</span><i><b style="width:${h.sc*10}%;background:${h.sc>=8?'var(--leaf)':h.sc>=5?'var(--star)':'var(--bad)'}"></b></i></div>`).join('')}</div>`:''}
+    ${H.map((h,i)=>`<div class="mis"><div><b>${esc(h.name)}</b> · ${starRow(h.st||0)}<div class="muted" style="font-size:15px">${esc(h.d)} · ${h.right} of ${h.n} correct · ${h.n-h.right} mistake${h.n-h.right===1?'':'s'} · ${fmtDur(h.dur||0)}</div></div>
+      <div class="row"><b style="font-size:22px">${h.sc}</b><button class="btn w" data-h="${i}" style="min-height:48px">Review</button></div></div>`).join('')}
+  </div>`;
+  document.getElementById('back').onclick=()=>go(home);
+  app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>go(()=>showResult(H[+b.dataset.h])));
+}
+function confetti(){
+  const c=document.createElement('div');c.className='confetti';
+  c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#ffc94a','#ec9fc2','#9fd7a3','#7aa7ff'][i%4]};animation-delay:${Math.random()*0.8}s"></i>`).join('');
+  document.body.appendChild(c);setTimeout(()=>c.remove(),3600);
+}
+home();
+}
+</script>
+</body>
+</html>
